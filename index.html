@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>DEAR FIRST — 왈이의 취향 공간 (v3)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/logo-dearfirst.png" />
+  <link rel="apple-touch-icon" href="assets/logo-dearfirst.png" />
+
+  <!-- Fonts: KoPub Dotum + Nunito + OkMallangB / OkDandan (in app.css) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-kopub@1.0/kopubdotum.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" />
+
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div class="desktop-stage">
+    <!-- Phone Frame (Full-screen on mobile, 390x844 frame on desktop) -->
+    <div class="phone-shell" id="phoneShell">
+      <!-- Active Screen Root -->
+      <main class="screen-root" id="screenRoot" aria-live="polite"></main>
+
+      <!-- Floating Pill Bottom Tab Bar (shown on main tabs) -->
+      <nav class="bottom-dock-wrap" id="bottomDockWrap" aria-label="하단 탭 내비게이션">
+        <div class="bottom-dock">
+          <button type="button" class="dock-tab" data-tab="home" aria-label="홈">
+            <img class="dock-tab__icon" src="assets/tab-home.svg" data-active-src="assets/tab-home-active.svg" data-inactive-src="assets/tab-home.svg" alt="" width="18" height="18" />
+            <span class="dock-tab__label">홈</span>
+          </button>
+          <button type="button" class="dock-tab" data-tab="calendar" aria-label="캘린더">
+            <img class="dock-tab__icon" src="assets/tab-cal.svg" data-active-src="assets/tab-cal-active.svg" data-inactive-src="assets/tab-cal.svg" alt="" width="18" height="18" />
+            <span class="dock-tab__label">캘린더</span>
+          </button>
+          <button type="button" class="dock-camera-btn" id="dockCameraBtn" aria-label="제품 QR 스캔 카메라 열기">
+            <img src="assets/icon-camera.png" alt="QR 카메라" width="24" height="24" />
+          </button>
+          <button type="button" class="dock-tab" data-tab="dex" aria-label="왈이도감">
+            <img class="dock-tab__icon" src="assets/tab-dex.svg" data-active-src="assets/tab-dex-active.svg" data-inactive-src="assets/tab-dex.svg" alt="" width="18" height="18" />
+            <span class="dock-tab__label">왈이도감</span>
+          </button>
+          <button type="button" class="dock-tab" data-tab="snack" aria-label="간식">
+            <img class="dock-tab__icon" src="assets/tab-snack.svg" data-active-src="assets/tab-snack.svg" data-inactive-src="assets/tab-snack.svg" alt="" width="18" height="18" />
+            <span class="dock-tab__label">간식</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Modal / Bottom Sheet Host -->
+      <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+      <div class="sheet-container" id="sheetContainer" hidden></div>
+
+      <!-- Toast Feedback -->
+      <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- QR Decoder (jsQR) + Test QR Generator (qrcode-generator) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+
+  <script src="js/data.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

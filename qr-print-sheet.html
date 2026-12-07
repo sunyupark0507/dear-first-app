@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEAR FIRST — 패키지 디자인용 QR 생성기</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-kopub@1.0/kopubdotum.min.css" />
+  <style>
+    @font-face {
+      font-family: 'OkDandan';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2508-2@1.0/OkDanDan-Bold.woff2') format('woff2');
+      font-weight: 700;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 24px 56px;
+      font-family: 'KoPub Dotum', sans-serif;
+      background: #FFFFFF;
+      color: #1F2A44;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .title {
+      font-family: 'OkDandan', sans-serif;
+      font-size: 26px;
+      margin: 0 0 6px;
+    }
+    .sub {
+      font-size: 13px;
+      color: rgba(31, 42, 68, 0.7);
+      margin: 0;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1F2A44;
+      cursor: pointer;
+    }
+    .btn--yellow { background: #FFF099; }
+    .btn--blue { background: #A8D0F0; }
+    .btn--cream { background: #FAF7F0; }
+    .btn--sm {
+      padding: 7px 12px;
+      font-size: 11px;
+    }
+    .mode-bar {
+      background: #FAF7F0;
+      border-radius: 22px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .mode-bar label {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .url-input {
+      flex: 1;
+      min-width: 240px;
+      background: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: #1F2A44;
+      outline: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #FAF7F0;
+      border-radius: 26px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      break-inside: avoid;
+    }
+    .badge {
+      background: #FFF099;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .qr-box {
+      width: 176px;
+      height: 176px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-box svg {
+      width: 100%;
+      height: 100%;
+    }
+    .name {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 2px 0 0;
+    }
+    .meta {
+      font-size: 11.5px;
+      color: rgba(31, 42, 68, 0.68);
+      margin: 0;
+    }
+    .code {
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #FFFFFF;
+      border-radius: 999px;
+      padding: 4px 12px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dl-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    @media print {
+      body { padding: 12px; }
+      .actions, .mode-bar, .dl-row { display: none; }
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1 class="title">DEAR FIRST 패키지용 QR 코드</h1>
+        <p class="sub">SVG/PNG로 내려받아 패키지 시안에 바로 얹거나, 인쇄해서 실물 목업에 붙여 스캔하세요.</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn--cream" onclick="location.href='index.html'">← 앱으로 돌아가기</button>
+        <button class="btn btn--yellow" onclick="window.print()">인쇄 / PDF 저장</button>
+      </div>
+    </div>
+
+    <div class="mode-bar">
+      <label for="baseUrlInput">배포 주소 (선택):</label>
+      <input
+        type="url"
+        id="baseUrlInput"
+        class="url-input"
+        value="https://sunyupark0507.github.io/dear-first-app"
+        placeholder="비워두면 일련번호만(DF-CB001) · 배포 주소 입력 시 폰 기본 카메라로도 바로 열림!"
+      />
+      <button class="btn btn--blue btn--sm" id="applyUrlBtn">QR 갱신</button>
+    </div>
+
+    <div class="grid" id="qrGrid"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script>
+    const items = [
+      { code: 'DF-CB001', name: '닭가슴살 동결건조 큐브', wali: '꼬꼬왈이', note: '1. 닭가슴살 · 바삭' },
+      { code: 'DF-CB002', name: '닭가슴살 저키(육포)', wali: '꼬꼬왈이', note: '1. 닭가슴살 · 쫄깃' },
+      { code: 'DF-DM001', name: '오리안심 동결건조 큐브', wali: '오리왈이', note: '2. 오리안심 · 바삭' },
+      { code: 'DF-DM002', name: '오리안심 소프트 저키(반건조 트릿)', wali: '오리왈이', note: '2. 오리안심 · 말랑·촉촉' },
+      { code: 'DF-BF001', name: '소고기 우둔살 육포(저키)', wali: '음메왈이', note: '3. 소고기 · 쫄깃' },
+      { code: 'DF-BF002', name: '소고기 힘줄(아킬레스) 츄', wali: '음메왈이', note: '3. 소고기 · 단단·오래 씹는' },
+      { code: 'DF-SM001', name: '연어 동결건조 큐브', wali: '연어왈이', note: '4. 연어 · 바삭' },
+      { code: 'DF-SM002', name: '연어껍질 츄(스틱)', wali: '연어왈이', note: '4. 연어 · 오독·질깃' },
+      { code: 'DF-PL001', name: '황태 동결건조 큐브', wali: '황태왈이', note: '5. 황태 · 바삭' },
+      { code: 'DF-PL002', name: '황태채 / 황태 스틱', wali: '황태왈이', note: '5. 황태 · 쫄깃·찢어먹는' },
+      { code: 'DF-SP001', name: '고구마 말랭이 스틱', wali: '구마왈이', note: '6. 고구마 · 쫄깃' },
+      { code: 'DF-SP002', name: '고구마 건조 칩', wali: '구마왈이', note: '6. 고구마 · 바삭·오독' }
+    ];
+
+    const urlInput = document.getElementById('baseUrlInput');
+    const grid = document.getElementById('qrGrid');
+
+    function getPayload(code) {
+      const base = urlInput.value.trim().replace(/\/+$/, '');
+      return base ? `${base}/?qr=${code}` : code;
+    }
+
+    function buildQR(text) {
+      const qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      return qr;
+    }
+
+    function downloadFile(filename, dataUrl) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      a.click();
+    }
+
+    function renderGrid() {
+      grid.innerHTML = items.map((item, i) => {
+        const payload = getPayload(item.code);
+        const qr = buildQR(payload);
+        const svgTag = qr.createSvgTag({ scalable: true, margin: 2 });
+        return `
+          <div class="card">
+            <span class="badge">${item.wali} 해금</span>
+            <div class="qr-box">${svgTag}</div>
+            <p class="name">${item.name}</p>
+            <p class="meta">${item.note}</p>
+            <span class="code" title="${payload}">${payload}</span>
+            <div class="dl-row">
+              <button class="btn btn--yellow btn--sm" data-dl-svg="${i}">SVG 저장</button>
+              <button class="btn btn--blue btn--sm" data-dl-png="${i}">PNG 저장</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-dl-svg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = items[Number(btn.dataset.dlSvg)];
+          const qr = buildQR(getPayload(item.code));
+          const svgStr = qr.createSvgTag({ scalable: true, margin: 2 });
+          const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          downloadFile(`QR_${item.code}_${item.name}.svg`, url);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+      });
+
+      grid.querySelectorAll('[data-dl-png]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = items[Number(btn.dataset.dlPng)];
+          const qr = buildQR(getPayload(item.code));
+          const pngUrl = qr.createDataURL(12, 4);
+          downloadFile(`QR_${item.code}_${item.name}.png`, pngUrl);
+        });
+      });
+    }
+
+    document.getElementById('applyUrlBtn').addEventListener('click', renderGrid);
+    urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') renderGrid(); });
+    renderGrid();
+  </script>
+</body>
+</html>

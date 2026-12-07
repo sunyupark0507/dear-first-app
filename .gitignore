@@ -1,0 +1,5 @@
+start-app.ps1
+앱 실행.bat
+.netlify/
+.DS_Store
+Thumbs.db
