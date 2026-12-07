@@ -314,7 +314,7 @@
 
   const DEFAULT_PETS = [
     { id: 'wali', name: '왈이', breed: '믹스견 · 3살', weight: '6.2kg' },
-    { id: 'bory', name: '보리', breed: '말티푸 · 2살', weight: '4.1kg' }
+    { id: 'dodam', name: '도담이', breed: '말티푸 · 2살', weight: '4.1kg' }
   ];
 
   function clone(obj) {
@@ -329,6 +329,15 @@
         if (parsed && Array.isArray(parsed.walis) && Array.isArray(parsed.logs)) {
           if (!Array.isArray(parsed.cart)) parsed.cart = clone(DEFAULT_CART);
           if (!parsed.address) parsed.address = clone(DEFAULT_ADDRESS);
+          if (Array.isArray(parsed.pets)) {
+            parsed.pets.forEach(p => {
+              if (p.id === 'bory' || p.name === '보리') {
+                p.id = 'dodam';
+                p.name = '도담이';
+              }
+            });
+            if (parsed.activePetId === 'bory') parsed.activePetId = 'dodam';
+          }
           return parsed;
         }
       }
