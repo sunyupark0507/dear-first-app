@@ -16,7 +16,7 @@
 
   // App UI State
   const ui = {
-    route: 'home',         // home | calendar | record | dex | dex-detail | snack-detail | qr
+    route: 'home',         // home | calendar | record | dex | dex-detail | snack-detail | qr | cart | checkout
     history: [],
     transition: 'none',    // none | push | pop | modal | tab
     calSlideDir: '',       // '' | next | prev
@@ -28,12 +28,14 @@
     dexDetailTab: 'stats', // stats | snacks | logs
     activeSnackId: 'sweetpotato-chip',
     snackFromTab: false,
+    paymentMethod: '카카오페이',
     recordForm: {
       date: '2026-11-21',
       snackId: 'sweetpotato-chip',
       taste: '다 먹었어요',
       attitude: '냄새 맡고 바로 먹음',
       safe: true,
+      allergySymptom: '',
       memo: '',
       photo: null
     }
@@ -89,6 +91,52 @@
       .replace(/"/g, '&quot;');
   }
 
+  function formatWon(num) {
+    return `${Number(num || 0).toLocaleString('ko-KR')}원`;
+  }
+
+  function compressImageFile(file, maxDim = 540, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * ratio));
+          const h = Math.max(1, Math.round(img.height * ratio));
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const cx = c.getContext('2d');
+          cx.drawImage(img, 0, 0, w, h);
+          try {
+            resolve(c.toDataURL('image/jpeg', quality));
+          } catch (e) {
+            resolve(reader.result);
+          }
+        };
+        img.onerror = () => resolve(reader.result);
+        img.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error('사진을 읽지 못했어요.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function openPhotoPreview(src, caption) {
+    if (!src) return;
+    openSheet(`
+      <h3 class="sheet-title">기록 사진</h3>
+      <p class="sheet-sub">${escapeHtml(caption || '첨부된 간식 반응 사진')}</p>
+      <div style="border-radius:22px; overflow:hidden; background:var(--bg-cream); margin-bottom:14px;">
+        <img src="${src}" alt="기록 사진" style="width:100%; max-height:360px; object-fit:contain; display:block;" />
+      </div>
+      <button type="button" class="primary-cta" id="closePhotoPreviewBtn">닫기</button>
+    `, container => {
+      container.querySelector('#closePhotoPreviewBtn').addEventListener('click', closeSheet);
+    });
+  }
+
   // --------------------------------------------------------------------------
   // Navigation & Sheets
   // --------------------------------------------------------------------------
@@ -125,6 +173,7 @@
         taste: '다 먹었어요',
         attitude: '냄새 맡고 바로 먹음',
         safe: true,
+        allergySymptom: '',
         memo: '',
         photo: null
       };
@@ -203,6 +252,11 @@
         icon.src = isAct ? icon.dataset.activeSrc : icon.dataset.inactiveSrc;
       }
     });
+
+    const camBtn = document.getElementById('dockCameraBtn');
+    if (camBtn) {
+      camBtn.classList.toggle('is-active', ui.route === 'qr');
+    }
   }
 
   // Bind Dock Buttons once
@@ -271,6 +325,7 @@
           <div class="top-bar">
             <img class="brand-logo" src="assets/logo-dearfirst.png" alt="DEAR FIRST" />
             <div class="top-actions">
+              <button type="button" class="pill pill--cream" id="homeCartBtn">장바구니 ${Store.getCart().length}</button>
               <button type="button" class="pill pill--cream" id="homeQrBtn">QR 스캔</button>
               <button type="button" class="pill pill--yellow" id="homePetBtn">${escapeHtml(pet.name)} ▾</button>
             </div>
@@ -353,6 +408,7 @@
       </div>
     `;
 
+    document.getElementById('homeCartBtn').addEventListener('click', () => navigate('cart'));
     document.getElementById('homeQrBtn').addEventListener('click', () => navigate('qr'));
     document.getElementById('homePetBtn').addEventListener('click', openPetSheet);
     document.getElementById('homeGoDexLink').addEventListener('click', () => navigate('dex'));
@@ -453,17 +509,21 @@
     const dayLogs = Store.getLogsByDate(ui.selectedDate);
     const dayLogsHtml = dayLogs.map(log => {
       const snack = Store.getSnack(log.snackId);
+      const warnBadge = log.safe === false
+        ? `<span class="pill pill--danger pill--xs" style="margin-left:4px;">⚠ 주의</span>`
+        : '';
       return `
-        <button type="button" class="log-row-card" data-log-snack="${snack.id}">
+        <div class="log-row-card" data-log-snack="${snack.id}" style="cursor:pointer;">
           <div class="log-row-card__thumb">
             <img src="${snack.image}" alt="${escapeHtml(snack.name)}" />
           </div>
           <div class="log-row-card__info">
-            <p class="log-row-card__title">${escapeHtml(snack.name)} · ${escapeHtml(log.taste)}</p>
+            <p class="log-row-card__title">${escapeHtml(snack.name)} · ${escapeHtml(log.taste)} ${warnBadge}</p>
             <p class="log-row-card__sub">${escapeHtml(log.memo)}</p>
           </div>
+          ${log.photo ? `<img class="log-photo-thumb" src="${log.photo}" alt="기록 사진" data-preview-photo="${log.id}" />` : ''}
           <span class="circle-btn circle-btn--34 circle-btn--white">→</span>
-        </button>
+        </div>
       `;
     }).join('');
 
@@ -569,6 +629,17 @@
       });
     });
 
+    screenRoot.querySelectorAll('[data-preview-photo]').forEach(img => {
+      img.addEventListener('click', e => {
+        e.stopPropagation();
+        const found = dayLogs.find(l => l.id === img.dataset.previewPhoto);
+        if (found && found.photo) {
+          const sn = Store.getSnack(found.snackId);
+          openPhotoPreview(found.photo, `${formatShortMD(found.date)} · ${sn.name}`);
+        }
+      });
+    });
+
     screenRoot.querySelectorAll('[data-log-snack]').forEach(btn => {
       btn.addEventListener('click', () => {
         navigate('snack-detail', { snackId: btn.dataset.logSnack, snackFromTab: false });
@@ -586,6 +657,7 @@
 
     const tasteOptions = ['다 먹었어요', '조금 남겼어요', '안 먹었어요'];
     const attitudeOptions = ['냄새 맡고 바로 먹음', '천천히 살펴보기만 함', '냄새만 맡음'];
+    const symptomOptions = ['구토/설사', '가려움/붉어짐', '눈물/눈곱', '거부 반응'];
 
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--tight">
@@ -642,10 +714,23 @@
           </div>
         </div>
 
-        <button type="button" class="safety-toggle ${f.safe ? 'is-checked' : ''}" id="recSafetyToggle">
-          <span class="safety-toggle__check">${f.safe ? '✓' : ''}</span>
-          <span class="safety-toggle__text">먹은 뒤 이상 반응 없었어요 (안심 원료)</span>
+        <button type="button" class="safety-toggle ${f.safe ? 'is-checked' : 'is-warning'}" id="recSafetyToggle">
+          <span class="safety-toggle__check">${f.safe ? '✓' : '!'}</span>
+          <span class="safety-toggle__text">
+            ${f.safe ? '먹은 뒤 이상 반응 없었어요 (안심 원료)' : '이상 반응이 있었어요 · 주의 원료로 경고 기록됩니다'}
+          </span>
         </button>
+
+        ${!f.safe ? `
+          <div class="allergy-warning-box">
+            <p class="allergy-warning-box__msg">⚠ 어떤 이상 반응이 있었나요? (도감과 간식 상세에 빨간 경고로 표시돼요)</p>
+            <div class="allergy-chips">
+              ${symptomOptions.map(sym => `
+                <button type="button" class="allergy-chip ${f.allergySymptom === sym ? 'is-selected' : ''}" data-symptom="${sym}">${sym}</button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
 
         <div class="form-field">
           <p class="form-field__label">4. 사진 &amp; 한 줄 메모 (선택)</p>
@@ -686,22 +771,35 @@
 
     document.getElementById('recSafetyToggle').addEventListener('click', () => {
       ui.recordForm.safe = !ui.recordForm.safe;
+      if (ui.recordForm.safe) ui.recordForm.allergySymptom = '';
+      else if (!ui.recordForm.allergySymptom) ui.recordForm.allergySymptom = '가려움/붉어짐';
       render();
+      if (!ui.recordForm.safe) {
+        showToast('⚠ 이상 반응 주의 원료로 기록됩니다');
+      }
+    });
+
+    screenRoot.querySelectorAll('[data-symptom]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.recordForm.allergySymptom = btn.dataset.symptom;
+        render();
+      });
     });
 
     document.getElementById('recMemoInput').addEventListener('input', e => {
       ui.recordForm.memo = e.target.value;
     });
 
-    document.getElementById('recPhotoInput').addEventListener('change', e => {
+    document.getElementById('recPhotoInput').addEventListener('change', async e => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        ui.recordForm.photo = reader.result;
+      try {
+        ui.recordForm.photo = await compressImageFile(file);
         render();
-      };
-      reader.readAsDataURL(file);
+        showToast('사진을 첨부했어요!');
+      } catch (err) {
+        showToast('사진을 불러오지 못했어요.');
+      }
     });
 
     document.getElementById('recSaveBtn').addEventListener('click', () => {
@@ -808,7 +906,7 @@
             <img class="dex-card__img" src="${w.image}" alt="${escapeHtml(w.name)}" />
           </div>
           <div class="dex-card__copy">
-            <p class="dex-card__name">${w.collected ? escapeHtml(w.name) : '??? 왈이'}</p>
+            <p class="dex-card__name">${escapeHtml(w.name)}</p>
             <p class="dex-card__meta dex-card__active-only">${escapeHtml(w.meta)}</p>
           </div>
           <span class="pill pill--white dex-card__active-only">${escapeHtml(w.quote)}</span>
@@ -1011,16 +1109,23 @@
   }
 
   // --------------------------------------------------------------------------
-  // 05 WALI DEX DETAIL SCREEN
+  // 05 WALI DEX DETAIL SCREEN (Dynamic Preference + Per-Snack Comparison)
   // --------------------------------------------------------------------------
   function renderDexDetail() {
     const wali = Store.getWali(ui.activeWaliId);
     const snacks = Store.getSnacksByWali(wali.id);
     const logs = Store.getLogsByWali(wali.id);
+    const waliPref = Store.getWaliPreference(wali.id);
+
+    const dynamicStats = [
+      { label: '기호도', value: waliPref.taste5, color: 'yellow' },
+      { label: '첫 입 반응', value: waliPref.attitude5, color: 'yellow' },
+      { label: '재급여 의사', value: waliPref.repurchase5, color: 'blue' }
+    ];
 
     let tabBodyHtml = '';
     if (ui.dexDetailTab === 'stats') {
-      const statsHtml = wali.stats.map(st => {
+      const statsHtml = dynamicStats.map(st => {
         const dots = [1, 2, 3, 4, 5].map(n => {
           const filled = n <= st.value;
           const cls = filled ? (st.color === 'blue' ? 'is-blue' : 'is-yellow') : '';
@@ -1035,40 +1140,71 @@
         `;
       }).join('');
 
-      const relatedHtml = snacks.map(s => {
-        const sLogs = Store.getLogsBySnack(s.id);
-        const subText = sLogs.length > 0 ? `기록 ${sLogs.length}회 · ${sLogs[0].taste === '다 먹었어요' ? '완식' : '기록됨'}` : `${s.texture.split(' ')[0]} · 미경험`;
+      const perSnackPrefHtml = snacks.map(s => {
+        const sp = Store.getSnackPreference(s.id);
+        const barCls = sp.hasWarning ? 'pref-bar-fill--danger' : (sp.scorePct >= 80 ? '' : 'pref-bar-fill--blue');
         return `
-          <button type="button" class="related-card" data-open-snack="${s.id}">
-            <div class="related-card__thumb">
-              <img src="${s.image}" alt="${escapeHtml(s.name)}" />
+          <button type="button" class="pref-snack-item" data-open-snack="${s.id}">
+            <div class="pref-snack-item__head">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <div class="related-card__thumb" style="width:32px; height:32px;">
+                  <img src="${s.image}" alt="${escapeHtml(s.name)}" style="width:36px; height:36px;" />
+                </div>
+                <div style="min-width:0;">
+                  <p class="related-card__name" style="font-size:12px;">${escapeHtml(s.name)}</p>
+                  <p class="related-card__sub">${escapeHtml(s.texture)} · 기록 ${sp.count}회</p>
+                </div>
+              </div>
+              <span class="pill pill--${sp.badgeTone} pill--xs">${sp.count > 0 ? `${sp.scorePct}% · ${sp.badge}` : '미경험'}</span>
             </div>
-            <div style="min-width:0;">
-              <p class="related-card__name">${escapeHtml(s.name)}</p>
-              <p class="related-card__sub">${escapeHtml(subText)}</p>
+            <div class="pref-bar-track">
+              <div class="pref-bar-fill ${barCls}" style="width:${sp.count > 0 ? Math.max(10, sp.scorePct) : 0}%;"></div>
             </div>
           </button>
         `;
       }).join('');
 
+      const summaryBarCls = waliPref.hasWarning ? 'pref-bar-fill--danger' : '';
       tabBodyHtml = `
+        <div class="pref-summary-card ${waliPref.hasWarning ? 'is-warning' : ''}">
+          <div class="pref-summary-top">
+            <div>
+              <p class="related-card__sub" style="margin-bottom:2px;">${escapeHtml(wali.ingredient)} 원료 종합 선호도</p>
+              <span class="pref-score-big">${waliPref.count > 0 ? `${waliPref.scorePct}%` : '기록 없음'}</span>
+            </div>
+            <span class="pill pill--${waliPref.badgeTone} pill--sm">${waliPref.badge}</span>
+          </div>
+          <div class="pref-bar-track">
+            <div class="pref-bar-fill ${summaryBarCls}" style="width:${waliPref.count > 0 ? Math.max(10, waliPref.scorePct) : 0}%;"></div>
+          </div>
+          <div class="pref-metrics">
+            <span class="pill pill--white pill--xs">완식률 ${waliPref.finishRate}%</span>
+            <span class="pill pill--white pill--xs">바로 먹음 ${waliPref.immediateRate}%</span>
+            <span class="pill ${waliPref.hasWarning ? 'pill--danger' : 'pill--white'} pill--xs">${waliPref.hasWarning ? `⚠ 이상반응 ${waliPref.warningCount}회` : '안심 원료'}</span>
+          </div>
+        </div>
+
         <div class="stats-list">${statsHtml}</div>
-        <p class="form-field__label" style="font-size:13.5px; margin-top:2px;">이 재료가 들어간 간식</p>
-        <div class="related-grid">${relatedHtml}</div>
+
+        <p class="form-field__label" style="font-size:13.5px; margin-top:2px;">간식별 선호도 비교</p>
+        <div class="pref-snack-list">${perSnackPrefHtml}</div>
       `;
     } else if (ui.dexDetailTab === 'snacks') {
       tabBodyHtml = `
         <div class="log-row-list">
-          ${snacks.map(s => `
-            <button type="button" class="log-row-card" data-open-snack="${s.id}">
-              <div class="log-row-card__thumb"><img src="${s.image}" alt="${escapeHtml(s.name)}" /></div>
-              <div class="log-row-card__info">
-                <p class="log-row-card__title">${escapeHtml(s.name)}</p>
-                <p class="log-row-card__sub">${escapeHtml(s.shortMeta)}</p>
-              </div>
-              <span class="circle-btn circle-btn--34 circle-btn--white">→</span>
-            </button>
-          `).join('')}
+          ${snacks.map(s => {
+            const sp = Store.getSnackPreference(s.id);
+            return `
+              <button type="button" class="log-row-card" data-open-snack="${s.id}">
+                <div class="log-row-card__thumb"><img src="${s.image}" alt="${escapeHtml(s.name)}" /></div>
+                <div class="log-row-card__info">
+                  <p class="log-row-card__title">${escapeHtml(s.name)}</p>
+                  <p class="log-row-card__sub">${escapeHtml(s.shortMeta)}</p>
+                </div>
+                <span class="pill pill--${sp.badgeTone} pill--xs">${sp.count > 0 ? `${sp.scorePct}%` : '미경험'}</span>
+              </button>
+            `;
+          }).join('')}
         </div>
       `;
     } else {
@@ -1080,11 +1216,12 @@
               const s = Store.getSnack(l.snackId);
               return `
                 <div class="timeline-item">
-                  <span class="pill ${idx === 0 ? 'pill--yellow' : 'pill--cream'} pill--sm">${formatShortMD(l.date)}</span>
-                  <div style="min-width:0;">
-                    <p class="timeline-item__title">${escapeHtml(s.name)} · ${escapeHtml(l.taste)}</p>
+                  <span class="pill ${l.safe === false ? 'pill--danger' : (idx === 0 ? 'pill--yellow' : 'pill--cream')} pill--sm">${formatShortMD(l.date)}</span>
+                  <div style="flex:1; min-width:0;">
+                    <p class="timeline-item__title">${escapeHtml(s.name)} · ${escapeHtml(l.taste)} ${l.safe === false ? '⚠' : ''}</p>
                     <p class="timeline-item__memo">${escapeHtml(l.memo)}</p>
                   </div>
+                  ${l.photo ? `<img class="log-photo-thumb" src="${l.photo}" alt="기록 사진" data-dex-photo="${l.id}" />` : ''}
                 </div>
               `;
             }).join('')}
@@ -1107,6 +1244,7 @@
               <h1 class="display-title dex-detail-name">${escapeHtml(wali.name)}</h1>
               <div class="dex-detail-tags">
                 ${wali.tags.map(t => `<span class="pill pill--white pill--sm">${escapeHtml(t)}</span>`).join('')}
+                ${waliPref.hasWarning ? `<span class="pill pill--danger pill--sm">⚠ 주의 원료</span>` : ''}
               </div>
             </div>
             <span class="dex-detail-num">${wali.num3}</span>
@@ -1160,6 +1298,16 @@
       });
     });
 
+    screenRoot.querySelectorAll('[data-dex-photo]').forEach(img => {
+      img.addEventListener('click', () => {
+        const found = logs.find(l => l.id === img.dataset.dexPhoto);
+        if (found && found.photo) {
+          const sn = Store.getSnack(found.snackId);
+          openPhotoPreview(found.photo, `${formatShortMD(found.date)} · ${sn.name}`);
+        }
+      });
+    });
+
     document.getElementById('dexDetAddRecord').addEventListener('click', () => {
       navigate('record', { snackId: snacks[0] ? snacks[0].id : 'sweetpotato-chip' });
     });
@@ -1172,6 +1320,7 @@
     const snack = Store.getSnack(ui.activeSnackId);
     const wali = Store.getWali(snack.waliId);
     const logs = Store.getLogsBySnack(snack.id);
+    const pref = Store.getSnackPreference(snack.id);
     const allSnacks = Store.getSnacks();
     const pet = Store.getActivePet();
 
@@ -1189,22 +1338,28 @@
       ? `<div class="timeline-item"><p class="timeline-item__memo">아직 급여 기록이 없어요. 첫 한 입을 기록해 보세요!</p></div>`
       : logs.map((l, idx) => `
           <div class="timeline-item">
-            <span class="pill ${idx === 0 ? 'pill--yellow' : 'pill--cream'} pill--sm">${formatShortMD(l.date)}</span>
-            <div style="min-width:0;">
-              <p class="timeline-item__title">${escapeHtml(l.taste)}</p>
+            <span class="pill ${l.safe === false ? 'pill--danger' : (idx === 0 ? 'pill--yellow' : 'pill--cream')} pill--sm">${formatShortMD(l.date)}</span>
+            <div style="flex:1; min-width:0;">
+              <p class="timeline-item__title">${escapeHtml(l.taste)} ${l.safe === false ? '· ⚠ 이상 반응' : ''}</p>
               <p class="timeline-item__memo">${escapeHtml(l.memo)}</p>
             </div>
+            ${l.photo ? `<img class="log-photo-thumb" src="${l.photo}" alt="기록 사진" data-snack-photo="${l.id}" />` : ''}
           </div>
         `).join('');
+
+    const prefBarCls = pref.hasWarning ? 'pref-bar-fill--danger' : (pref.scorePct >= 80 ? '' : 'pref-bar-fill--blue');
 
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--tight">
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--cream" id="snackBackBtn">←</button>
-          <span class="pill pill--cream">FIRST BITE</span>
-          <button type="button" class="circle-btn circle-btn--yellow circle-btn--heart ${snack.liked ? 'is-liked' : 'is-unliked'}" id="snackLikeBtn" aria-label="찜하기">
-            <img src="assets/icon-heart.png" alt="" />
-          </button>
+          <span class="pill pill--cream">${escapeHtml(snack.code)} · FIRST BITE</span>
+          <div class="top-actions">
+            <button type="button" class="pill pill--cream pill--sm" id="snackCartTopBtn">장바구니 ${Store.getCart().length}</button>
+            <button type="button" class="circle-btn circle-btn--yellow circle-btn--heart ${snack.liked ? 'is-liked' : 'is-unliked'}" id="snackLikeBtn" aria-label="찜하기">
+              <img src="assets/icon-heart.png" alt="" />
+            </button>
+          </div>
         </div>
 
         ${switcherHtml}
@@ -1217,6 +1372,25 @@
           <div class="snack-tags">
             <span class="pill pill--yellow pill--sm">${escapeHtml(snack.ingredient)}</span>
             <span class="pill pill--blue pill--sm">${escapeHtml(snack.texture)}</span>
+            ${pref.hasWarning ? `<span class="pill pill--danger pill--sm">⚠ 주의</span>` : ''}
+          </div>
+        </div>
+
+        <div class="pref-summary-card ${pref.hasWarning ? 'is-warning' : ''}">
+          <div class="pref-summary-top">
+            <div>
+              <p class="related-card__sub" style="margin-bottom:2px;">${escapeHtml(pet.name)}의 이 간식 선호도</p>
+              <span class="pref-score-big">${pref.count > 0 ? `${pref.scorePct}%` : '아직 미경험'}</span>
+            </div>
+            <span class="pill pill--${pref.badgeTone} pill--sm">${pref.badge}</span>
+          </div>
+          <div class="pref-bar-track">
+            <div class="pref-bar-fill ${prefBarCls}" style="width:${pref.count > 0 ? Math.max(10, pref.scorePct) : 0}%;"></div>
+          </div>
+          <div class="pref-metrics">
+            <span class="pill pill--white pill--xs">완식률 ${pref.finishRate}%</span>
+            <span class="pill pill--white pill--xs">바로 먹음 ${pref.immediateRate}%</span>
+            <span class="pill ${pref.hasWarning ? 'pill--danger' : 'pill--white'} pill--xs">${pref.hasWarning ? `⚠ 이상반응 ${pref.warningCount}회` : '안심 기록'}</span>
           </div>
         </div>
 
@@ -1251,6 +1425,8 @@
       else goBack();
     });
 
+    document.getElementById('snackCartTopBtn').addEventListener('click', () => navigate('cart'));
+
     document.getElementById('snackLikeBtn').addEventListener('click', () => {
       const liked = Store.toggleSnackLike(snack.id);
       render();
@@ -1265,24 +1441,60 @@
       navigate('record', { snackId: snack.id });
     });
 
-    document.getElementById('snackReorderBtn').addEventListener('click', () => {
-      openSheet(`
-        <h3 class="sheet-title">DEAR FIRST 다시 구매하기</h3>
-        <p class="sheet-sub">${escapeHtml(snack.name)} (${snack.code}) 20g 소분 단일 원료 패키지</p>
-        <div class="log-row-card" style="margin-bottom:14px;">
-          <div class="log-row-card__thumb"><img src="${snack.image}" alt="" /></div>
-          <div class="log-row-card__info">
-            <p class="log-row-card__title">${escapeHtml(snack.name)} · 1팩 (20g)</p>
-            <p class="log-row-card__sub">RE:BITE 정기구독 시 15% 할인</p>
-          </div>
-        </div>
-        <button type="button" class="primary-cta" id="confirmReorderBtn">장바구니에 담기</button>
-      `, container => {
-        container.querySelector('#confirmReorderBtn').addEventListener('click', () => {
-          closeSheet();
-          showToast(`${snack.name}을 장바구니에 담았어요!`);
-        });
+    screenRoot.querySelectorAll('[data-snack-photo]').forEach(img => {
+      img.addEventListener('click', () => {
+        const found = logs.find(l => l.id === img.dataset.snackPhoto);
+        if (found && found.photo) {
+          openPhotoPreview(found.photo, `${formatShortMD(found.date)} · ${snack.name}`);
+        }
       });
+    });
+
+    document.getElementById('snackReorderBtn').addEventListener('click', () => {
+      let pickedSize = 'sampler';
+      const renderBuySheet = () => {
+        openSheet(`
+          <h3 class="sheet-title">${escapeHtml(snack.name)} 구매 옵션</h3>
+          <p class="sheet-sub">${escapeHtml(snack.code)} · ${escapeHtml(snack.ingredient)} · ${escapeHtml(snack.texture)}</p>
+          <div class="sheet-list" style="margin-bottom:16px;">
+            <button type="button" class="log-row-card ${pickedSize === 'sampler' ? 'log-row-card--cta' : ''}" id="optSampler">
+              <div class="log-row-card__thumb"><img src="${snack.image}" alt="" /></div>
+              <div class="log-row-card__info">
+                <p class="log-row-card__title">20g 샘플러 (첫 입 테스트용)</p>
+                <p class="log-row-card__sub">RE:BITE -25% 적용 가능</p>
+              </div>
+              <span class="price-text" style="font-size:13.5px;">${formatWon(snack.priceSampler || 4900)}</span>
+            </button>
+            <button type="button" class="log-row-card ${pickedSize === 'full' ? 'log-row-card--cta' : ''}" id="optFull">
+              <div class="log-row-card__thumb"><img src="${snack.image}" alt="" /></div>
+              <div class="log-row-card__info">
+                <p class="log-row-card__title">80g 본품 패키지</p>
+                <p class="log-row-card__sub">기호성 확인 후 대용량 급여 추천</p>
+              </div>
+              <span class="price-text" style="font-size:13.5px;">${formatWon(snack.priceFull || 12900)}</span>
+            </button>
+          </div>
+          <div class="cta-row-2">
+            <button type="button" class="cta-btn cta-btn--cream" id="addToCartSheetBtn">장바구니 담기</button>
+            <button type="button" class="cta-btn cta-btn--yellow" id="buyNowSheetBtn">바로 주문하기 →</button>
+          </div>
+        `, container => {
+          container.querySelector('#optSampler').addEventListener('click', () => { pickedSize = 'sampler'; renderBuySheet(); });
+          container.querySelector('#optFull').addEventListener('click', () => { pickedSize = 'full'; renderBuySheet(); });
+          container.querySelector('#addToCartSheetBtn').addEventListener('click', () => {
+            Store.addToCart({ snackId: snack.id, sizeType: pickedSize, qty: 1, rebite: pickedSize === 'sampler' });
+            closeSheet();
+            render();
+            showToast('장바구니에 담았어요!');
+          });
+          container.querySelector('#buyNowSheetBtn').addEventListener('click', () => {
+            Store.addToCart({ snackId: snack.id, sizeType: pickedSize, qty: 1, rebite: pickedSize === 'sampler' });
+            closeSheet();
+            navigate('cart');
+          });
+        });
+      };
+      renderBuySheet();
     });
 
     screenRoot.querySelectorAll('[data-switch-snack]').forEach(btn => {
@@ -1542,6 +1754,309 @@
   }
 
   // --------------------------------------------------------------------------
+  // 08 CART SCREEN (Figma v3 장바구니)
+  // --------------------------------------------------------------------------
+  function renderCart() {
+    const cart = Store.getCart();
+    const totals = Store.getCartTotals();
+    const allChecked = cart.length > 0 && totals.selectedCount === cart.length;
+
+    const itemsHtml = cart.length === 0
+      ? `
+        <div class="snack-hero-card" style="padding:36px 20px;">
+          <p class="bento-card__name">장바구니가 비어 있어요</p>
+          <p class="bento-card__desc" style="margin-bottom:8px;">간식 상세에서 마음에 드는 간식을 담아보세요</p>
+          <button type="button" class="pill pill--yellow" id="cartGoSnacksBtn">간식 둘러보기 →</button>
+        </div>
+      `
+      : cart.map(item => {
+          const snack = Store.getSnack(item.snackId);
+          return `
+            <div class="cart-card">
+              <div class="cart-card__row">
+                <button type="button" class="cart-check-circle ${item.selected ? 'is-checked' : ''}" data-cart-toggle="${item.id}" aria-label="선택">
+                  ${item.selected ? '✓' : ''}
+                </button>
+                <div class="cart-thumb">
+                  <img src="${snack.image}" alt="${escapeHtml(snack.name)}" />
+                </div>
+                <div class="log-row-card__info">
+                  <p class="log-row-card__title" style="font-size:13.5px;">${escapeHtml(snack.name)}</p>
+                  <p class="log-row-card__sub">${escapeHtml(item.optionLabel)}</p>
+                  ${item.rebite ? `<span class="pill pill--yellow pill--xs" style="margin-top:4px;">RE:BITE -25%</span>` : ''}
+                </div>
+                <button type="button" style="font-size:12px; color:var(--ink-45); padding:4px;" data-cart-remove="${item.id}" aria-label="삭제">✕</button>
+              </div>
+
+              <div class="cart-card__bottom">
+                <div class="qty-stepper">
+                  <button type="button" data-cart-dec="${item.id}" style="color:var(--ink-60); font-weight:700;">−</button>
+                  <span>${item.qty}</span>
+                  <button type="button" data-cart-inc="${item.id}" style="font-weight:700;">+</button>
+                </div>
+                <span class="price-text">${formatWon(item.unitPrice * item.qty)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+    screenRoot.innerHTML = `
+      <div class="screen-body screen-body--tight">
+        <div class="top-bar">
+          <button type="button" class="circle-btn circle-btn--cream" id="cartBackBtn">←</button>
+          <h1 class="top-bar__title">장바구니</h1>
+          <span class="pill pill--yellow pill--sm">${cart.length}개</span>
+        </div>
+
+        ${cart.length > 0 ? `
+          <div class="cart-select-row">
+            <button type="button" style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700;" id="cartToggleAllBtn">
+              <span class="cart-check-circle ${allChecked ? 'is-checked' : ''}">${allChecked ? '✓' : ''}</span>
+              <span>전체 선택 (${totals.selectedCount} / ${totals.totalCount})</span>
+            </button>
+            <button type="button" style="font-size:11px; color:var(--ink-55);" id="cartDeleteSelBtn">선택 삭제</button>
+          </div>
+        ` : ''}
+
+        ${itemsHtml}
+
+        ${cart.length > 0 ? `
+          <div class="price-summary-card">
+            <div class="price-summary-row">
+              <span>총 상품 금액</span>
+              <strong>${formatWon(totals.subtotal)}</strong>
+            </div>
+            <div class="price-summary-row">
+              <span>배송비</span>
+              <strong>${totals.shipping === 0 ? '무료' : formatWon(totals.shipping)}</strong>
+            </div>
+            <div class="price-summary-total">
+              <span>결제 예정 금액</span>
+              <strong>${formatWon(totals.total)}</strong>
+            </div>
+          </div>
+
+          <button type="button" class="primary-cta" id="cartOrderBtn">
+            ${totals.selectedCount > 0 ? `${formatWon(totals.total)} 주문하기  →` : '주문할 상품을 선택해 주세요'}
+          </button>
+        ` : ''}
+      </div>
+    `;
+
+    document.getElementById('cartBackBtn').addEventListener('click', goBack);
+    const goSnacksBtn = document.getElementById('cartGoSnacksBtn');
+    if (goSnacksBtn) {
+      goSnacksBtn.addEventListener('click', () => navigate('snack-detail', { snackFromTab: true }));
+    }
+
+    const toggleAllBtn = document.getElementById('cartToggleAllBtn');
+    if (toggleAllBtn) {
+      toggleAllBtn.addEventListener('click', () => {
+        Store.toggleAllCart(!allChecked);
+        render();
+      });
+    }
+
+    const delSelBtn = document.getElementById('cartDeleteSelBtn');
+    if (delSelBtn) {
+      delSelBtn.addEventListener('click', () => {
+        Store.removeSelectedCart();
+        render();
+        showToast('선택한 상품을 삭제했어요');
+      });
+    }
+
+    screenRoot.querySelectorAll('[data-cart-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => { Store.toggleCartItem(btn.dataset.cartToggle); render(); });
+    });
+    screenRoot.querySelectorAll('[data-cart-inc]').forEach(btn => {
+      btn.addEventListener('click', () => { Store.updateCartQty(btn.dataset.cartInc, 1); render(); });
+    });
+    screenRoot.querySelectorAll('[data-cart-dec]').forEach(btn => {
+      btn.addEventListener('click', () => { Store.updateCartQty(btn.dataset.cartDec, -1); render(); });
+    });
+    screenRoot.querySelectorAll('[data-cart-remove]').forEach(btn => {
+      btn.addEventListener('click', () => { Store.removeCartItem(btn.dataset.cartRemove); render(); });
+    });
+
+    const orderBtn = document.getElementById('cartOrderBtn');
+    if (orderBtn) {
+      orderBtn.addEventListener('click', () => {
+        if (totals.selectedCount === 0) return showToast('주문할 상품을 1개 이상 선택해 주세요');
+        navigate('checkout');
+      });
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 09 CHECKOUT SCREEN (Figma v3 주문 / 결제)
+  // --------------------------------------------------------------------------
+  function renderCheckout() {
+    const totals = Store.getCartTotals();
+    const addr = Store.getAddress();
+    const firstItem = totals.selectedItems[0];
+    const firstSnack = firstItem ? Store.getSnack(firstItem.snackId) : Store.getSnack('sweetpotato-chip');
+    const summaryLabel = totals.selectedCount > 1
+      ? `${firstSnack.name} 외 ${totals.selectedCount - 1}건`
+      : firstSnack.name;
+
+    const payMethods = ['카카오페이', '신용 · 체크카드', '토스페이', '네이버페이'];
+    const memoPresets = [
+      '문 앞에 놓아주세요 (왈이가 짖을 수 있어요)',
+      '경비실에 맡겨주세요',
+      '배송 전 연락 부탁드려요',
+      '직접 수령할게요'
+    ];
+
+    screenRoot.innerHTML = `
+      <div class="screen-body screen-body--tight">
+        <div class="top-bar">
+          <button type="button" class="circle-btn circle-btn--cream" id="chkBackBtn">←</button>
+          <h1 class="top-bar__title">주문 / 결제</h1>
+          <span class="pill pill--cream pill--sm">${totals.selectedCount}건</span>
+        </div>
+
+        <div class="delivery-card">
+          <div class="section-header">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:13px; font-weight:700;">배송지</span>
+              <span class="pill pill--yellow pill--xs">기본 배송지</span>
+            </div>
+            <button type="button" class="pill pill--white pill--xs" id="chkEditAddrBtn">변경</button>
+          </div>
+          <p class="log-row-card__title" style="font-size:12.5px;">${escapeHtml(addr.recipient)} · ${escapeHtml(addr.phone)}</p>
+          <p class="log-row-card__sub" style="font-size:11px;">${escapeHtml(addr.address)}</p>
+          <button type="button" class="delivery-memo-select" id="chkMemoBtn">
+            <span>${escapeHtml(addr.memo)}</span>
+            <span>▾</span>
+          </button>
+        </div>
+
+        <div class="log-row-card" style="padding:12px 16px;">
+          <div class="log-row-card__thumb">
+            <img src="${firstSnack.image}" alt="${escapeHtml(firstSnack.name)}" />
+          </div>
+          <div class="log-row-card__info">
+            <p class="log-row-card__title">주문 상품 (${totals.selectedCount}건)</p>
+            <p class="log-row-card__sub">${escapeHtml(summaryLabel)}</p>
+          </div>
+          <span class="price-text" style="font-size:13.5px;">${formatWon(totals.subtotal)}</span>
+        </div>
+
+        <div class="form-field">
+          <p class="form-field__label">결제 수단</p>
+          <div class="pay-grid">
+            ${payMethods.map(pm => `
+              <button type="button" class="pay-option ${ui.paymentMethod === pm ? 'is-selected' : ''}" data-pay-method="${pm}">
+                ${ui.paymentMethod === pm ? '<span>✓</span>' : ''}
+                <span>${pm}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="price-summary-card">
+          <div class="price-summary-row">
+            <span>총 상품 금액</span>
+            <strong>${formatWon(totals.subtotal)}</strong>
+          </div>
+          <div class="price-summary-row">
+            <span>배송비</span>
+            <strong>${totals.shipping === 0 ? '무료' : formatWon(totals.shipping)}</strong>
+          </div>
+          <div class="checkout-final-box">
+            <span>최종 결제 금액</span>
+            <strong>${formatWon(totals.total)}</strong>
+          </div>
+        </div>
+
+        <p style="font-size:10px; color:var(--ink-55); text-align:center; margin:auto 0 0;">
+          주문 내용을 확인했으며 결제 진행에 동의합니다
+        </p>
+
+        <button type="button" class="primary-cta" id="chkPayBtn" style="margin-top:0;">
+          ${formatWon(totals.total)} 결제하기
+        </button>
+      </div>
+    `;
+
+    document.getElementById('chkBackBtn').addEventListener('click', goBack);
+
+    document.getElementById('chkEditAddrBtn').addEventListener('click', () => {
+      openSheet(`
+        <h3 class="sheet-title">배송지 변경</h3>
+        <p class="sheet-sub">받으실 분 정보와 주소를 수정해 주세요.</p>
+        <div class="sheet-list" style="margin-bottom:14px;">
+          <input type="text" class="qr-code-input" id="addrRecip" value="${escapeHtml(addr.recipient)}" placeholder="받는 분" style="background:var(--bg-cream);" />
+          <input type="text" class="qr-code-input" id="addrPhone" value="${escapeHtml(addr.phone)}" placeholder="연락처" style="background:var(--bg-cream);" />
+          <input type="text" class="qr-code-input" id="addrLine" value="${escapeHtml(addr.address)}" placeholder="주소" style="background:var(--bg-cream);" />
+        </div>
+        <button type="button" class="primary-cta" id="saveAddrBtn">배송지 저장</button>
+      `, container => {
+        container.querySelector('#saveAddrBtn').addEventListener('click', () => {
+          Store.updateAddress({
+            recipient: container.querySelector('#addrRecip').value.trim() || addr.recipient,
+            phone: container.querySelector('#addrPhone').value.trim() || addr.phone,
+            address: container.querySelector('#addrLine').value.trim() || addr.address
+          });
+          closeSheet();
+          render();
+          showToast('배송지를 변경했어요');
+        });
+      });
+    });
+
+    document.getElementById('chkMemoBtn').addEventListener('click', () => {
+      openSheet(`
+        <h3 class="sheet-title">배송 요청사항</h3>
+        <p class="sheet-sub">기사님께 전달할 메모를 선택해 주세요.</p>
+        <div class="sheet-list">
+          ${memoPresets.map(m => `
+            <button type="button" class="log-row-card ${addr.memo === m ? 'log-row-card--cta' : ''}" data-pick-memo="${escapeHtml(m)}">
+              <span class="log-row-card__title">${escapeHtml(m)}</span>
+            </button>
+          `).join('')}
+        </div>
+      `, container => {
+        container.querySelectorAll('[data-pick-memo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            Store.updateAddress({ memo: btn.dataset.pickMemo });
+            closeSheet();
+            render();
+          });
+        });
+      });
+    });
+
+    screenRoot.querySelectorAll('[data-pay-method]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.paymentMethod = btn.dataset.payMethod;
+        render();
+      });
+    });
+
+    document.getElementById('chkPayBtn').addEventListener('click', () => {
+      const paidTotal = formatWon(totals.total);
+      const paidMethod = ui.paymentMethod;
+      Store.completeCheckout();
+      openSheet(`
+        <div style="text-align:center; padding:8px 0 4px;">
+          <span class="pill pill--yellow" style="margin-bottom:10px;">ORDER COMPLETE</span>
+          <h3 class="sheet-title" style="font-size:21px;">주문이 완료되었어요!</h3>
+          <p class="sheet-sub">${escapeHtml(paidMethod)} · ${paidTotal} 결제가 완료되었습니다.<br>간식이 도착하면 패키지 QR을 찍어 첫 입을 기록해 보세요!</p>
+          <button type="button" class="primary-cta" id="doneOrderHomeBtn" style="margin-top:12px;">홈으로 돌아가기</button>
+        </div>
+      `, container => {
+        container.querySelector('#doneOrderHomeBtn').addEventListener('click', () => {
+          closeSheet();
+          ui.history = [];
+          navigate('home', { replace: true });
+        });
+      });
+    });
+  }
+
+  // --------------------------------------------------------------------------
   // Master Render
   // --------------------------------------------------------------------------
   function render() {
@@ -1570,6 +2085,12 @@
         break;
       case 'qr':
         renderQR();
+        break;
+      case 'cart':
+        renderCart();
+        break;
+      case 'checkout':
+        renderCheckout();
         break;
       default:
         renderHome();
