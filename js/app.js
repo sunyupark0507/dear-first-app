@@ -1526,6 +1526,7 @@
 
         <div class="qr-viewfinder" id="qrViewfinder">
           <video class="qr-video" id="qrVideo" playsinline autoplay muted></video>
+          <img class="qr-freeze-frame" id="qrFreezeFrame" alt="인식된 QR 화면" />
           <div class="qr-viewfinder__shade"></div>
 
           <div class="qr-viewfinder__top">
@@ -1538,6 +1539,10 @@
             <span class="qr-corner qr-corner--tr"></span>
             <span class="qr-corner qr-corner--bl"></span>
             <span class="qr-corner qr-corner--br"></span>
+            <div class="qr-detected-badge" id="qrDetectedBadge">
+              <span class="qr-detected-check">✓</span>
+              <span class="qr-detected-label" id="qrDetectedLabel">QR 인식 완료!</span>
+            </div>
             <div class="qr-target-idle" id="qrIdleOverlay">
               <span class="pill pill--blue pill--sm">FIRST BITE QR</span>
               <p class="qr-target-idle__title">패키지 QR 코드 정렬</p>
@@ -1570,17 +1575,28 @@
 
     const viewfinder = document.getElementById('qrViewfinder');
     const videoEl = document.getElementById('qrVideo');
+    const freezeImg = document.getElementById('qrFreezeFrame');
+    const detectedLabel = document.getElementById('qrDetectedLabel');
     const statusSub = document.getElementById('qrStatusSub');
     const bottomStatus = document.getElementById('qrBottomStatus');
     const flashPill = document.getElementById('qrFlashPill');
 
-    const handleQRDetected = rawText => {
+    const handleQRDetected = (rawText, snapshotUrl) => {
       QR.stop();
-      viewfinder.classList.add('is-detected');
-      setTimeout(() => {
+      const matched = Store.findSnackByQR(rawText);
+      if (snapshotUrl && freezeImg) {
+        freezeImg.src = snapshotUrl;
+        detectedLabel.textContent = matched ? `${matched.name} 인식!` : 'QR 인식 완료!';
+        bottomStatus.textContent = '인식 완료 · 제품 정보를 불러오는 중...';
+        viewfinder.classList.add('is-live', 'is-detected');
+        setTimeout(() => {
+          viewfinder.classList.remove('is-live', 'is-detected');
+          openQRResultSheet(rawText);
+        }, 880);
+      } else {
         viewfinder.classList.remove('is-live', 'is-detected');
         openQRResultSheet(rawText);
-      }, 160);
+      }
     };
 
     const startCameraNow = () => {

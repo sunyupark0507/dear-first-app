@@ -150,6 +150,22 @@
     return false;
   }
 
+  function captureCurrentFrame() {
+    if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) return '';
+    try {
+      const c = document.createElement('canvas');
+      const targetW = Math.min(720, videoEl.videoWidth);
+      const scale = targetW / videoEl.videoWidth;
+      c.width = targetW;
+      c.height = Math.round(videoEl.videoHeight * scale);
+      const cx = c.getContext('2d');
+      cx.drawImage(videoEl, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.85);
+    } catch (e) {
+      return '';
+    }
+  }
+
   function handleDecoded(rawText) {
     const now = Date.now();
     if (!rawText) return;
@@ -158,13 +174,15 @@
     lastDecoded = rawText;
     lastDecodedAt = now;
 
+    const snapshotUrl = captureCurrentFrame();
+
     // Tactile vibration on mobile
     if (navigator.vibrate) {
-      try { navigator.vibrate(40); } catch (_) {}
+      try { navigator.vibrate([35, 30, 50]); } catch (_) {}
     }
 
     if (typeof onResultCallback === 'function') {
-      onResultCallback(rawText);
+      onResultCallback(rawText, snapshotUrl);
     }
   }
 
