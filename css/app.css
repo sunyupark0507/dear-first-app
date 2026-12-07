@@ -443,10 +443,9 @@ img {
 }
 
 .brand-logo {
-  width: 56px;
-  height: 34px;
+  width: 44px;
+  height: 40px;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 
 .top-actions {
