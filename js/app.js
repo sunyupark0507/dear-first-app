@@ -1547,7 +1547,7 @@
   // --------------------------------------------------------------------------
   function renderQR() {
     screenRoot.innerHTML = `
-      <div class="screen-body">
+      <div class="screen-body screen-body--qr">
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--cream" id="qrBackBtn">←</button>
           <h1 class="top-bar__title">제품 QR 스캔</h1>
@@ -1556,56 +1556,60 @@
           </button>
         </div>
 
-        <div class="qr-copy">
-          <h2 class="display-title">패키지 QR을 맞춰주세요</h2>
-          <p>스캔하면 간식 정보와 캘린더 기록이 바로 연결돼요</p>
-        </div>
-
-        <div class="qr-viewfinder" id="qrViewfinder">
-          <video class="qr-video" id="qrVideo" playsinline autoplay muted></video>
-          <img class="qr-freeze-frame" id="qrFreezeFrame" alt="인식된 QR 화면" />
-          <div class="qr-viewfinder__shade"></div>
-
-          <div class="qr-viewfinder__top">
-            <button type="button" class="pill pill--white pill--xs" id="qrFlipBtn">AUTO FOCUS</button>
-            <button type="button" class="pill pill--white pill--xs" id="qrFlashPill">플래시 OFF</button>
+        <div class="qr-center-stage">
+          <div class="qr-copy">
+            <h2 class="display-title">패키지 QR을 맞춰주세요</h2>
+            <p>스캔하면 간식 정보와 캘린더 기록이 바로 연결돼요</p>
           </div>
 
-          <div class="qr-target-box" id="qrTargetBox">
-            <span class="qr-corner qr-corner--tl"></span>
-            <span class="qr-corner qr-corner--tr"></span>
-            <span class="qr-corner qr-corner--bl"></span>
-            <span class="qr-corner qr-corner--br"></span>
-            <div class="qr-detected-badge" id="qrDetectedBadge">
-              <span class="qr-detected-check">✓</span>
-              <span class="qr-detected-label" id="qrDetectedLabel">QR 인식 완료!</span>
+          <div class="qr-viewfinder" id="qrViewfinder">
+            <video class="qr-video" id="qrVideo" playsinline autoplay muted></video>
+            <img class="qr-freeze-frame" id="qrFreezeFrame" alt="인식된 QR 화면" />
+            <div class="qr-viewfinder__shade"></div>
+
+            <div class="qr-viewfinder__top">
+              <button type="button" class="pill pill--white pill--xs" id="qrFlipBtn">AUTO FOCUS</button>
+              <button type="button" class="pill pill--white pill--xs" id="qrFlashPill">플래시 OFF</button>
             </div>
-            <div class="qr-target-idle" id="qrIdleOverlay">
-              <span class="pill pill--blue pill--sm">FIRST BITE QR</span>
-              <p class="qr-target-idle__title">패키지 QR 코드 정렬</p>
-              <p class="qr-target-idle__sub" id="qrStatusSub">카메라를 시작하는 중...</p>
+
+            <div class="qr-target-box" id="qrTargetBox">
+              <span class="qr-corner qr-corner--tl"></span>
+              <span class="qr-corner qr-corner--tr"></span>
+              <span class="qr-corner qr-corner--bl"></span>
+              <span class="qr-corner qr-corner--br"></span>
+              <div class="qr-detected-badge" id="qrDetectedBadge">
+                <span class="qr-detected-check">✓</span>
+                <span class="qr-detected-label" id="qrDetectedLabel">QR 인식 완료!</span>
+              </div>
+              <div class="qr-target-idle" id="qrIdleOverlay">
+                <span class="pill pill--blue pill--sm">FIRST BITE QR</span>
+                <p class="qr-target-idle__title">패키지 QR 코드 정렬</p>
+                <p class="qr-target-idle__sub" id="qrStatusSub">카메라를 시작하는 중...</p>
+              </div>
+            </div>
+
+            <div class="qr-viewfinder__foot">
+              <span class="qr-status-pill" id="qrBottomStatus">사각형 안에 QR 코드를 맞춰주세요</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="qr-bottom-stage">
+          <div class="qr-manual-card">
+            <p class="qr-manual-card__title">QR을 찾기 어렵나요? 코드를 입력하세요</p>
+            <div class="qr-input-row">
+              <input type="text" class="qr-code-input" id="qrManualInput" placeholder="예: DF-SP002 입력" autocomplete="off" />
+              <button type="button" class="qr-register-btn" id="qrManualSubmit">등록</button>
             </div>
           </div>
 
-          <div class="qr-viewfinder__foot">
-            <span class="qr-status-pill" id="qrBottomStatus">사각형 안에 QR 코드를 맞춰주세요</span>
+          <div class="qr-helper-row">
+            <label class="qr-helper-btn" for="qrImageUpload" style="cursor:pointer;">
+              QR 사진으로 스캔
+              <input type="file" id="qrImageUpload" accept="image/*" hidden />
+            </label>
+            <button type="button" class="qr-helper-btn qr-helper-btn--blue" id="qrShowSamplesBtn">테스트 QR 보기</button>
           </div>
-        </div>
-
-        <div class="qr-manual-card">
-          <p class="qr-manual-card__title">QR을 찾기 어렵나요? 코드를 입력하세요</p>
-          <div class="qr-input-row">
-            <input type="text" class="qr-code-input" id="qrManualInput" placeholder="예: DF-SP002 입력" autocomplete="off" />
-            <button type="button" class="qr-register-btn" id="qrManualSubmit">등록</button>
-          </div>
-        </div>
-
-        <div class="qr-helper-row">
-          <label class="qr-helper-btn" for="qrImageUpload" style="cursor:pointer;">
-            QR 사진으로 스캔
-            <input type="file" id="qrImageUpload" accept="image/*" hidden />
-          </label>
-          <button type="button" class="qr-helper-btn qr-helper-btn--blue" id="qrShowSamplesBtn">테스트 QR 보기</button>
         </div>
       </div>
     `;

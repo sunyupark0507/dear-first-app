@@ -1830,6 +1830,28 @@ img {
 /* ==========================================================================
    07 PRODUCT QR SCAN SCREEN (REAL CAMERA)
    ========================================================================== */
+.screen-body--qr {
+  min-height: 100%;
+  justify-content: space-between;
+}
+
+.qr-center-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin: auto 0;
+  padding: 8px 0;
+}
+
+.qr-bottom-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
 .qr-copy {
   display: flex;
   flex-direction: column;
