@@ -984,13 +984,13 @@
           <div class="dex-carousel-viewport" id="dexViewport">
             ${cardsHtml}
           </div>
-        </div>
 
-        <div class="dex-footer">
-          <div class="dex-dots">${dotsHtml}</div>
-          <button type="button" class="primary-cta primary-cta--blue" id="dexOpenDetailBtn">
-            ${activeWali.collected ? `${escapeHtml(activeWali.name)} 자세히 보기 →` : `${escapeHtml(activeWali.ingredient)} 첫 입 기록하고 해금하기 →`}
-          </button>
+          <div class="dex-footer">
+            <div class="dex-dots">${dotsHtml}</div>
+            <button type="button" class="primary-cta primary-cta--blue" id="dexOpenDetailBtn">
+              ${activeWali.collected ? `${escapeHtml(activeWali.name)} 자세히 보기 →` : `${escapeHtml(activeWali.ingredient)} 첫 입 기록하고 해금하기 →`}
+            </button>
+          </div>
         </div>
       </div>
     `;
