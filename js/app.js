@@ -984,13 +984,13 @@
           <div class="dex-carousel-viewport" id="dexViewport">
             ${cardsHtml}
           </div>
+        </div>
 
-          <div class="dex-footer">
-            <div class="dex-dots">${dotsHtml}</div>
-            <button type="button" class="primary-cta primary-cta--blue" id="dexOpenDetailBtn">
-              ${activeWali.collected ? `${escapeHtml(activeWali.name)} 자세히 보기 →` : `${escapeHtml(activeWali.ingredient)} 첫 입 기록하고 해금하기 →`}
-            </button>
-          </div>
+        <div class="dex-footer">
+          <div class="dex-dots">${dotsHtml}</div>
+          <button type="button" class="primary-cta primary-cta--blue" id="dexOpenDetailBtn">
+            ${activeWali.collected ? `${escapeHtml(activeWali.name)} 자세히 보기 →` : `${escapeHtml(activeWali.ingredient)} 첫 입 기록하고 해금하기 →`}
+          </button>
         </div>
       </div>
     `;
@@ -1621,17 +1621,17 @@
               <span class="qr-status-pill" id="qrBottomStatus">사각형 안에 QR 코드를 맞춰주세요</span>
             </div>
           </div>
-        </div>
 
-        <div class="qr-bottom-stage">
-          <div class="qr-manual-card">
+          <div class="qr-manual-card" style="width:100%;">
             <p class="qr-manual-card__title">QR을 찾기 어렵나요? 코드를 입력하세요</p>
             <div class="qr-input-row">
               <input type="text" class="qr-code-input" id="qrManualInput" placeholder="예: DF-SP002 입력" autocomplete="off" />
               <button type="button" class="qr-register-btn" id="qrManualSubmit">등록</button>
             </div>
           </div>
+        </div>
 
+        <div class="qr-bottom-stage">
           <div class="qr-helper-row">
             <label class="qr-helper-btn" for="qrImageUpload" style="cursor:pointer;">
               QR 사진으로 스캔
