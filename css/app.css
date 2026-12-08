@@ -1153,7 +1153,7 @@ img {
 
 .safety-toggle {
   width: 100%;
-  background: var(--bg-cream);
+  background: #ecece8;
   border-radius: 18px;
   padding: 11px 14px;
   display: flex;
@@ -1162,8 +1162,10 @@ img {
   text-align: left;
 }
 
-.safety-toggle.is-checked {
-  background: var(--accent-blue);
+.safety-toggle__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-72);
 }
 
 .safety-toggle.is-warning {

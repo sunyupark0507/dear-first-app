@@ -726,10 +726,10 @@
           </div>
         </div>
 
-        <button type="button" class="safety-toggle ${f.safe ? 'is-checked' : 'is-warning'}" id="recSafetyToggle">
-          <span class="safety-toggle__check">${f.safe ? '✓' : '!'}</span>
+        <button type="button" class="safety-toggle ${!f.safe ? 'is-warning' : ''}" id="recSafetyToggle">
+          <span class="safety-toggle__check">${!f.safe ? '✓' : ''}</span>
           <span class="safety-toggle__text">
-            ${f.safe ? '먹은 뒤 이상 반응 없었어요 (안심 원료)' : '이상 반응이 있었어요 · 주의 원료로 경고 기록됩니다'}
+            ${!f.safe ? '먹은 뒤 이상 반응이 생겼어요 (주의 원료 기록)' : '먹은 뒤 이상 반응이 있었어요 (선택)'}
           </span>
         </button>
 
