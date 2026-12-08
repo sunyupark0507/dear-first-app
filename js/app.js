@@ -361,7 +361,7 @@
       <div class="screen-body screen-body--home">
         <div class="home-top-group">
           <div class="top-bar">
-            <img class="brand-logo" src="assets/logo-dearfirst.png?v=11" alt="DEAR FIRST" />
+            <img class="brand-logo" src="assets/logo-dearfirst.png?v=33" alt="DEAR FIRST" />
             <div class="top-actions">
               ${renderCartIconBtn('homeCartBtn')}
               <button type="button" class="pill pill--cream" id="homeQrBtn">QR 스캔</button>
@@ -974,7 +974,7 @@
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--flush screen-body--dex">
         <div class="top-bar top-bar--padded">
-          <img class="brand-logo" src="assets/logo-dearfirst.png?v=11" alt="DEAR FIRST" />
+          <img class="brand-logo" src="assets/logo-dearfirst.png?v=33" alt="DEAR FIRST" />
           <span class="pill pill--cream">수집 ${collected} / ${walis.length} · ${pct}%</span>
         </div>
 
@@ -1421,7 +1421,7 @@
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--tight">
         <div class="top-bar">
-          <img class="brand-logo" src="assets/logo-dearfirst.png?v=11" alt="DEAR FIRST" />
+          <img class="brand-logo" src="assets/logo-dearfirst.png?v=33" alt="DEAR FIRST" />
           <h1 class="top-bar__title">간식</h1>
           ${renderCartIconBtn('snacksCartBtn')}
         </div>
