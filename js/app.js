@@ -324,12 +324,22 @@
       `;
     }).join('');
 
-    const newestWali = walis.find(w => w.collected);
-    const heroPillText = newestWali ? `${newestWali.name} NEW` : 'QR 찍고 첫 변신!';
+    const todayLogs = Store.getLogsByDate(todayStr);
+    const latestTodayLog = todayLogs[0];
+    const latestTodaySnack = latestTodayLog ? Store.getSnack(latestTodayLog.snackId) : null;
+    const latestTodayWali = latestTodaySnack ? Store.getWali(latestTodaySnack.waliId) : null;
+
+    const latestLogWali = latestLog ? Store.getWali(latestSnack.waliId) : null;
+    const newestWali = latestLogWali && latestLogWali.collected
+      ? latestLogWali
+      : walis.find(w => w.collected);
+    const heroPillText = newestWali ? `${newestWali.name} 수집!` : 'QR 찍고 첫 변신!';
     const recentBadgeText = latestLog
-      ? `${formatShortMD(latestLog.date)} ${latestLog.taste === '다 먹었어요' ? '완식' : '기록'}`
+      ? `${formatShortMD(latestLog.date)} ${latestLog.safe === false ? '⚠ 주의' : (latestLog.taste === '다 먹었어요' ? '완식' : '기록')}`
       : '첫 도전';
-    const recentDescText = latestLog ? latestLog.memo : 'QR 스캔 후 첫 반응을 남겨요';
+    const recentDescText = latestLog
+      ? `${latestLogWali ? `${latestLogWali.name} · ` : ''}${latestLog.memo}`
+      : 'QR 스캔 후 첫 반응을 남겨요';
 
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--home">
@@ -368,8 +378,11 @@
             </button>
 
             <button type="button" class="hero-peek-log" id="homeQuickLog">
-              <span class="circle-btn circle-btn--32 circle-btn--white">+</span>
-              <span class="hero-peek-log__label">오늘<br>기록</span>
+              ${latestTodayWali
+                ? `<span class="circle-btn circle-btn--32 circle-btn--white" style="overflow:hidden; padding:3px;"><img src="${latestTodayWali.avatar}" alt="${escapeHtml(latestTodayWali.name)}" style="width:100%; height:100%; object-fit:contain;" /></span>`
+                : `<span class="circle-btn circle-btn--32 circle-btn--white">+</span>`
+              }
+              <span class="hero-peek-log__label">${latestTodayWali ? `${escapeHtml(latestTodayWali.name)}<br>${todayLogs.length}건` : '오늘<br>기록'}</span>
               <span class="hero-peek-log__date">${formatShortMD(todayStr)}</span>
             </button>
           </div>
