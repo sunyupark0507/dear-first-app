@@ -760,7 +760,7 @@
               `).join('')}
             </div>
             <div class="first-aid-card">
-              <p class="first-aid-card__title">🩺 초보 보호자 응급 대처 가이드</p>
+              <p class="first-aid-card__title">🩺 이상반응 대처 가이드</p>
               <ul class="first-aid-list">
                 <li><strong>즉시 급여 중단</strong>: 남은 간식을 바로 치우고 해당 원료 급여를 멈춰주세요.</li>
                 <li><strong>집에서 할 수 있는 대처</strong>: ${escapeHtml(activeGuide)}</li>
