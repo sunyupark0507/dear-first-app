@@ -683,6 +683,13 @@
     const tasteOptions = ['다 먹었어요', '조금 남겼어요', '안 먹었어요'];
     const attitudeOptions = ['냄새 맡고 바로 먹음', '천천히 살펴보기만 함', '냄새만 맡음'];
     const symptomOptions = ['구토/설사', '가려움/붉어짐', '눈물/눈곱', '거부 반응'];
+    const symptomGuides = {
+      '구토/설사': '6~12시간 가벼운 절식 후 깨끗한 물을 소량씩 자주 주세요. (사람 약 임의 급여 금지)',
+      '가려움/붉어짐': '긁거나 핥지 못하게 막고, 미지근한 물수건으로 붉은 부위를 부드럽게 닦아주세요.',
+      '눈물/눈곱': '깨끗한 거즈에 생리식염수를 적셔 눈가를 부드럽게 닦고 눈을 비비지 않게 지켜봐 주세요.',
+      '거부 반응': '억지로 먹이지 말고 신선한 물을 준 뒤 24시간 동안 컨디션을 관찰해 주세요.'
+    };
+    const activeGuide = symptomGuides[f.allergySymptom] || symptomGuides['가려움/붉어짐'];
 
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--tight">
@@ -751,6 +758,16 @@
               ${symptomOptions.map(sym => `
                 <button type="button" class="allergy-chip ${f.allergySymptom === sym ? 'is-selected' : ''}" data-symptom="${sym}">${sym}</button>
               `).join('')}
+            </div>
+            <div class="first-aid-card">
+              <p class="first-aid-card__title">🩺 초보 보호자 응급 대처 가이드</p>
+              <ul class="first-aid-list">
+                <li><strong>즉시 급여 중단</strong>: 남은 간식을 바로 치우고 해당 원료 급여를 멈춰주세요.</li>
+                <li><strong>집에서 할 수 있는 대처</strong>: ${escapeHtml(activeGuide)}</li>
+              </ul>
+              <div class="first-aid-vet">
+                🏥 얼굴·입술 부종, 호흡 곤란, 반복 구토·혈변이 보이거나 증상이 가라앉지 않으면 <strong>즉시 가까운 동물병원에 방문</strong>해 주세요. (진료 시 이 기록을 보여주시면 도움이 돼요)
+              </div>
             </div>
           </div>
         ` : ''}
