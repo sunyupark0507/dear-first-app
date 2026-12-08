@@ -1580,9 +1580,7 @@
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--cream" id="qrBackBtn">←</button>
           <h1 class="top-bar__title">제품 QR 스캔</h1>
-          <button type="button" class="circle-btn circle-btn--blue" id="qrFlashTopBtn" aria-label="플래시 토글">
-            <img src="assets/icon-bolt.png" alt="플래시" width="16" height="19" style="object-fit:contain;" />
-          </button>
+          <span style="width:36px;"></span>
         </div>
 
         <div class="qr-center-stage">
@@ -1598,7 +1596,9 @@
 
             <div class="qr-viewfinder__top">
               <button type="button" class="pill pill--white pill--xs" id="qrFlipBtn">AUTO FOCUS</button>
-              <button type="button" class="pill pill--white pill--xs" id="qrFlashPill">플래시 OFF</button>
+              <button type="button" class="circle-btn circle-btn--34 circle-btn--blue" id="qrFlashBtn" aria-label="플래시 토글">
+                <img src="assets/icon-bolt.png" alt="플래시" width="15" height="18" style="object-fit:contain;" />
+              </button>
             </div>
 
             <div class="qr-target-box" id="qrTargetBox">
@@ -1649,7 +1649,7 @@
     const detectedLabel = document.getElementById('qrDetectedLabel');
     const statusSub = document.getElementById('qrStatusSub');
     const bottomStatus = document.getElementById('qrBottomStatus');
-    const flashPill = document.getElementById('qrFlashPill');
+    const flashBtn = document.getElementById('qrFlashBtn');
 
     const handleQRDetected = (rawText, snapshotUrl) => {
       QR.stop();
@@ -1694,14 +1694,11 @@
 
     document.getElementById('qrBackBtn').addEventListener('click', goBack);
 
-    const flashTopBtn = document.getElementById('qrFlashTopBtn');
-
     const handleFlashToggle = async () => {
       const res = await QR.toggleFlash();
-      flashPill.textContent = res.isOn ? '플래시 ON' : '플래시 OFF';
-      if (flashTopBtn) {
-        flashTopBtn.classList.toggle('circle-btn--yellow', res.isOn);
-        flashTopBtn.classList.toggle('circle-btn--blue', !res.isOn);
+      if (flashBtn) {
+        flashBtn.classList.toggle('circle-btn--yellow', res.isOn);
+        flashBtn.classList.toggle('circle-btn--blue', !res.isOn);
       }
       if (res.simulated) {
         viewfinder.style.filter = res.isOn ? 'brightness(1.18)' : '';
@@ -1710,8 +1707,7 @@
       else showToast(res.isOn ? '플래시를 켰어요 ⚡' : '플래시를 껐어요');
     };
 
-    flashTopBtn.addEventListener('click', handleFlashToggle);
-    flashPill.addEventListener('click', handleFlashToggle);
+    flashBtn.addEventListener('click', handleFlashToggle);
 
     // AUTO FOCUS button triggers hardware autofocus (does NOT flip camera)
     const triggerAutoFocus = async () => {
