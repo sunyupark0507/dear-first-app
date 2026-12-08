@@ -378,11 +378,8 @@
             </button>
 
             <button type="button" class="hero-peek-log" id="homeQuickLog">
-              ${latestTodayWali
-                ? `<span class="circle-btn circle-btn--32 circle-btn--white" style="overflow:hidden; padding:3px;"><img src="${latestTodayWali.avatar}" alt="${escapeHtml(latestTodayWali.name)}" style="width:100%; height:100%; object-fit:contain;" /></span>`
-                : `<span class="circle-btn circle-btn--32 circle-btn--white">+</span>`
-              }
-              <span class="hero-peek-log__label">${latestTodayWali ? `${escapeHtml(latestTodayWali.name)}<br>${todayLogs.length}건` : '오늘<br>기록'}</span>
+              <span class="circle-btn circle-btn--32 circle-btn--white">+</span>
+              <span class="hero-peek-log__label">오늘<br>기록</span>
               <span class="hero-peek-log__date">${formatShortMD(todayStr)}</span>
             </button>
           </div>
