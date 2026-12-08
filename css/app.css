@@ -149,7 +149,7 @@ img {
     padding-top: max(18px, env(safe-area-inset-top));
   }
   .top-bar__title { font-size: 19px; }
-  .brand-logo { width: 48px; height: 44px; }
+  .brand-logo { width: 64px; height: 38px; }
   .home-greeting { font-size: 28px; }
   .section-header__title { font-size: 18px; }
   .section-header__link { font-size: 13.5px; }
@@ -476,9 +476,10 @@ img {
 }
 
 .brand-logo {
-  width: 44px;
-  height: 40px;
+  width: 56px;
+  height: 34px;
   object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .top-actions {
