@@ -1721,18 +1721,93 @@ img {
 /* ==========================================================================
    06 SNACK DETAIL SCREEN
    ========================================================================== */
+.icon-arrow {
+  width: 15px;
+  height: 11px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.icon-arrow--sm {
+  width: 12px;
+  height: 9px;
+}
+
+.icon-arrow--right {
+  transform: scaleX(-1);
+}
+
 .cart-icon-btn {
   position: relative;
 }
 
-.cart-icon-btn svg {
-  width: 18px;
-  height: 18px;
-  stroke: var(--ink);
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.cart-icon-btn img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+
+.snack-catalog-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.snack-catalog-card {
+  background: var(--bg-cream);
+  border-radius: 22px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  position: relative;
+}
+
+.snack-catalog-card__thumb {
+  width: 78px;
+  height: 78px;
+  border-radius: 999px;
+  background: var(--bg-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.snack-catalog-card__thumb img {
+  width: 74px;
+  height: 74px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.snack-catalog-card__name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.snack-catalog-card__meta {
+  font-size: 11px;
+  color: var(--ink-65);
+  margin: 0;
+}
+
+.snack-catalog-card__price {
+  font-family: var(--font-stat);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-top: auto;
 }
 
 .cart-icon-badge {

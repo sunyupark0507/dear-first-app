@@ -38,6 +38,7 @@
     activeWaliId: 'sweetpotato',
     dexDetailTab: 'stats', // stats | snacks | logs
     activeSnackId: 'sweetpotato-chip',
+    snackFilter: '전체',
     snackFromTab: false,
     paymentMethod: '카카오페이',
     recordForm: {
@@ -102,6 +103,10 @@
       .replace(/"/g, '&quot;');
   }
 
+  const ARROW_L = `<img class="icon-arrow" src="assets/icon-arrow-left.png" alt="이전" />`;
+  const ARROW_R = `<img class="icon-arrow icon-arrow--right" src="assets/icon-arrow-left.png" alt="" />`;
+  const ARROW_R_SM = `<img class="icon-arrow icon-arrow--sm icon-arrow--right" src="assets/icon-arrow-left.png" alt="" />`;
+
   function formatWon(num) {
     return `${Number(num || 0).toLocaleString('ko-KR')}원`;
   }
@@ -110,10 +115,7 @@
     const count = Store.getCart().length;
     return `
       <button type="button" class="circle-btn circle-btn--cream cart-icon-btn" id="${id}" aria-label="장바구니">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 8h12l-1 12H7L6 8Z"></path>
-          <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
-        </svg>
+        <img src="assets/icon-cart.png" alt="장바구니" />
         ${count > 0 ? `<span class="cart-icon-badge">${count}</span>` : ''}
       </button>
     `;
@@ -259,15 +261,14 @@
   // Bottom Dock State
   // --------------------------------------------------------------------------
   function syncChrome() {
-    const showDock = ['home', 'calendar', 'dex'].includes(ui.route) ||
-      (ui.route === 'snack-detail' && ui.snackFromTab);
+    const showDock = ['home', 'calendar', 'dex', 'snacks'].includes(ui.route);
     bottomDockWrap.hidden = !showDock;
 
     if (themeColorMeta) {
       themeColorMeta.setAttribute('content', ui.route === 'dex-detail' ? '#FFF099' : '#FFFFFF');
     }
 
-    const activeTab = ui.route === 'snack-detail' ? 'snack' : ui.route;
+    const activeTab = ui.route === 'snacks' ? 'snack' : ui.route;
     document.querySelectorAll('.dock-tab').forEach(btn => {
       const isAct = btn.dataset.tab === activeTab;
       btn.classList.toggle('is-active', isAct);
@@ -289,7 +290,7 @@
       const tab = btn.dataset.tab;
       ui.history = [];
       if (tab === 'snack') {
-        navigate('snack-detail', { snackFromTab: true, replace: true });
+        navigate('snacks', { snackFromTab: false, replace: true });
       } else {
         navigate(tab, { snackFromTab: false, replace: true });
       }
@@ -374,7 +375,7 @@
         <section class="home-section">
           <div class="section-header">
             <h2 class="section-header__title">${escapeHtml(pet.name)}의 첫 입 탐험</h2>
-            <button type="button" class="section-header__link" id="homeGoDexLink">도감 전체보기 →</button>
+            <button type="button" class="section-header__link" id="homeGoDexLink">도감 전체보기 ${ARROW_R_SM}</button>
           </div>
 
           <div class="hero-peek-row">
@@ -386,7 +387,7 @@
               <img class="hero-wali-card__art" src="assets/wali-basic.png" alt="기본 왈이" />
               <div class="hero-wali-card__foot">
                 <span class="pill pill--white pill--sm">${escapeHtml(heroPillText)}</span>
-                <span class="circle-btn circle-btn--30 circle-btn--white">→</span>
+                <span class="circle-btn circle-btn--30 circle-btn--white">${ARROW_R_SM}</span>
               </div>
             </button>
 
@@ -401,7 +402,7 @@
         <section class="home-section">
           <div class="section-header">
             <h2 class="section-header__title">최근 기록 &amp; 추천 간식</h2>
-            <button type="button" class="section-header__link" id="homeGoSnacks">전체 →</button>
+            <button type="button" class="section-header__link" id="homeGoSnacks">전체 ${ARROW_R_SM}</button>
           </div>
 
           <div class="bento-grid">
@@ -418,7 +419,7 @@
               </div>
               <div class="bento-card__foot">
                 <span>${latestLog ? '기록 보기' : '살펴보기'}</span>
-                <span>→</span>
+                <span>${ARROW_R_SM}</span>
               </div>
             </button>
 
@@ -435,7 +436,7 @@
               </div>
               <div class="bento-card__foot">
                 <span>살펴보기</span>
-                <span>→</span>
+                <span>${ARROW_R_SM}</span>
               </div>
             </button>
           </div>
@@ -449,7 +450,7 @@
     document.getElementById('homeGoDexLink').addEventListener('click', () => navigate('dex'));
     document.getElementById('homeHeroWali').addEventListener('click', () => navigate('dex'));
     document.getElementById('homeQuickLog').addEventListener('click', () => navigate('record', { date: todayStr }));
-    document.getElementById('homeGoSnacks').addEventListener('click', () => navigate('snack-detail', { snackFromTab: true }));
+    document.getElementById('homeGoSnacks').addEventListener('click', () => navigate('snacks'));
     document.getElementById('homeRecentSnack').addEventListener('click', () => navigate('snack-detail', { snackId: latestSnack.id, snackFromTab: false }));
     document.getElementById('homeRecSnack').addEventListener('click', () => navigate('snack-detail', { snackId: recommendSnack.id, snackFromTab: false }));
 
@@ -557,7 +558,7 @@
             <p class="log-row-card__sub">${escapeHtml(log.memo)}</p>
           </div>
           ${log.photo ? `<img class="log-photo-thumb" src="${log.photo}" alt="기록 사진" data-preview-photo="${log.id}" />` : ''}
-          <span class="circle-btn circle-btn--34 circle-btn--white">→</span>
+          <span class="circle-btn circle-btn--34 circle-btn--white">${ARROW_R_SM}</span>
         </div>
       `;
     }).join('');
@@ -567,7 +568,7 @@
     screenRoot.innerHTML = `
       <div class="screen-body">
         <div class="top-bar">
-          <button type="button" class="circle-btn circle-btn--38 circle-btn--cream" id="calBackBtn">←</button>
+          <button type="button" class="circle-btn circle-btn--38 circle-btn--cream" id="calBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">한 입 캘린더</h1>
           <button type="button" class="circle-btn circle-btn--38 circle-btn--yellow" id="calAddTopBtn">+</button>
         </div>
@@ -610,7 +611,7 @@
 
         <div class="section-header">
           <h2 class="section-header__title">${selLabel} 기록</h2>
-          <button type="button" class="section-header__link" id="calHeaderAddBtn">날짜를 눌러 상세 입력 →</button>
+          <button type="button" class="section-header__link" id="calHeaderAddBtn">날짜를 눌러 상세 입력 ${ARROW_R_SM}</button>
         </div>
 
         <div class="log-row-list">
@@ -621,7 +622,7 @@
               <p class="log-row-card__title">${selLabel} 새 간식 기록하기</p>
               <p class="log-row-card__sub">간식 · 기호도 · 접근 태도 · 메모 입력</p>
             </div>
-            <span class="circle-btn circle-btn--34 circle-btn--white">→</span>
+            <span class="circle-btn circle-btn--34 circle-btn--white">${ARROW_R_SM}</span>
           </button>
         </div>
       </div>
@@ -704,7 +705,7 @@
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--tight">
         <div class="top-bar">
-          <button type="button" class="circle-btn circle-btn--38 circle-btn--cream" id="recBackBtn">←</button>
+          <button type="button" class="circle-btn circle-btn--38 circle-btn--cream" id="recBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">오늘의 기록</h1>
           <button type="button" class="circle-btn circle-btn--38 circle-btn--yellow" id="recQrQuickBtn" title="QR로 간식 찾기">+</button>
         </div>
@@ -905,7 +906,7 @@
         </div>
         <div class="cta-row-2">
           <button type="button" class="cta-btn cta-btn--cream" id="unlockGoCal">캘린더 보기</button>
-          <button type="button" class="cta-btn cta-btn--yellow" id="unlockGoDex">도감 확인 →</button>
+          <button type="button" class="cta-btn cta-btn--yellow" id="unlockGoDex">도감 확인 ${ARROW_R_SM}</button>
         </div>
       </div>
     `, container => {
@@ -989,7 +990,7 @@
         <div class="dex-footer">
           <div class="dex-dots">${dotsHtml}</div>
           <button type="button" class="primary-cta primary-cta--blue" id="dexOpenDetailBtn">
-            ${activeWali.collected ? `${escapeHtml(activeWali.name)} 자세히 보기 →` : `${escapeHtml(activeWali.ingredient)} 첫 입 기록하고 해금하기 →`}
+            ${activeWali.collected ? `${escapeHtml(activeWali.name)} 자세히 보기 ${ARROW_R_SM}` : `${escapeHtml(activeWali.ingredient)} 첫 입 기록하고 해금하기 ${ARROW_R_SM}`}
           </button>
         </div>
       </div>
@@ -1033,9 +1034,9 @@
       });
 
       const curr = walis[ui.dexIndex] || walis[0];
-      ctaBtn.textContent = curr.collected
-        ? `${curr.name} 자세히 보기 →`
-        : `${curr.ingredient} 첫 입 기록하고 해금하기 →`;
+      ctaBtn.innerHTML = curr.collected
+        ? `${escapeHtml(curr.name)} 자세히 보기 ${ARROW_R_SM}`
+        : `${escapeHtml(curr.ingredient)} 첫 입 기록하고 해금하기 ${ARROW_R_SM}`;
     }
 
     // Initial layout without jump
@@ -1278,7 +1279,7 @@
       <div class="screen-body screen-body--yellow">
         <div class="dex-detail-hero">
           <div class="top-bar">
-            <button type="button" class="circle-btn circle-btn--white" id="dexDetBack">←</button>
+            <button type="button" class="circle-btn circle-btn--white" id="dexDetBack">${ARROW_L}</button>
             <button type="button" class="circle-btn circle-btn--white circle-btn--heart ${wali.liked ? 'is-liked' : 'is-unliked'}" id="dexDetLike" aria-label="좋아요">
               <img src="assets/icon-heart.png" alt="" />
             </button>
@@ -1382,6 +1383,70 @@
   }
 
   // --------------------------------------------------------------------------
+  // 06-A SNACK CATALOG LIST SCREEN (브랜드 간식 전체 리스트)
+  // --------------------------------------------------------------------------
+  function renderSnacksList() {
+    const allSnacks = Store.getSnacks();
+    const filters = ['전체', '고구마', '오리안심', '닭가슴살', '연어', '소고기', '황태'];
+    const filtered = ui.snackFilter === '전체'
+      ? allSnacks
+      : allSnacks.filter(s => s.ingredient.includes(ui.snackFilter));
+
+    const filterHtml = filters.map(f => `
+      <button type="button" class="pill ${ui.snackFilter === f ? 'pill--yellow' : 'pill--cream'} pill--sm" data-snack-filter="${f}">
+        ${f}
+      </button>
+    `).join('');
+
+    const gridHtml = filtered.map(s => {
+      const pref = Store.getSnackPreference(s.id);
+      const badgeHtml = pref.count > 0
+        ? `<span class="pill pill--${pref.badgeTone} pill--xs" style="position:absolute; top:10px; left:10px;">${pref.hasWarning ? '⚠ 주의' : `${pref.scorePct}%`}</span>`
+        : '';
+      return `
+        <button type="button" class="snack-catalog-card" data-open-snack="${s.id}">
+          ${badgeHtml}
+          <div class="snack-catalog-card__thumb">
+            <img src="${s.image}" alt="${escapeHtml(s.name)}" />
+          </div>
+          <p class="snack-catalog-card__name">${escapeHtml(s.name)}</p>
+          <p class="snack-catalog-card__meta">${escapeHtml(s.ingredient)} · ${escapeHtml(s.texture.replace(' 식감', ''))}</p>
+          <span class="snack-catalog-card__price">${formatWon(s.priceSampler)}~</span>
+        </button>
+      `;
+    }).join('');
+
+    screenRoot.innerHTML = `
+      <div class="screen-body screen-body--tight">
+        <div class="top-bar">
+          <img class="brand-logo" src="assets/logo-dearfirst.png?v=11" alt="DEAR FIRST" />
+          <h1 class="top-bar__title">간식</h1>
+          ${renderCartIconBtn('snacksCartBtn')}
+        </div>
+
+        <div class="snack-switcher">${filterHtml}</div>
+
+        <div class="snack-catalog-grid">${gridHtml}</div>
+      </div>
+    `;
+
+    document.getElementById('snacksCartBtn').addEventListener('click', () => navigate('cart'));
+
+    screenRoot.querySelectorAll('[data-snack-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.snackFilter = btn.dataset.snackFilter;
+        render();
+      });
+    });
+
+    screenRoot.querySelectorAll('[data-open-snack]').forEach(card => {
+      card.addEventListener('click', () => {
+        navigate('snack-detail', { snackId: card.dataset.openSnack, snackFromTab: false });
+      });
+    });
+  }
+
+  // --------------------------------------------------------------------------
   // 06 SNACK DETAIL SCREEN
   // --------------------------------------------------------------------------
   function renderSnackDetail() {
@@ -1389,18 +1454,7 @@
     const wali = Store.getWali(snack.waliId);
     const logs = Store.getLogsBySnack(snack.id);
     const pref = Store.getSnackPreference(snack.id);
-    const allSnacks = Store.getSnacks();
     const pet = Store.getActivePet();
-
-    const switcherHtml = ui.snackFromTab ? `
-      <div class="snack-switcher">
-        ${allSnacks.map(s => `
-          <button type="button" class="pill ${s.id === snack.id ? 'pill--yellow' : 'pill--cream'} pill--sm" data-switch-snack="${s.id}">
-            ${escapeHtml(s.name)}
-          </button>
-        `).join('')}
-      </div>
-    ` : '';
 
     const logsHtml = logs.length === 0
       ? `<div class="timeline-item"><p class="timeline-item__memo">아직 급여 기록이 없어요. 첫 한 입을 기록해 보세요!</p></div>`
@@ -1420,12 +1474,10 @@
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--tight">
         <div class="top-bar">
-          <button type="button" class="circle-btn circle-btn--cream" id="snackBackBtn">←</button>
+          <button type="button" class="circle-btn circle-btn--cream" id="snackBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">간식 상세</h1>
           ${renderCartIconBtn('snackCartTopBtn')}
         </div>
-
-        ${switcherHtml}
 
         <div class="snack-hero-card">
           <button type="button" class="circle-btn circle-btn--white circle-btn--heart snack-hero-like ${snack.liked ? 'is-liked' : 'is-unliked'}" id="snackLikeBtn" aria-label="찜하기">
@@ -1468,7 +1520,7 @@
             <p class="log-row-card__sub" style="font-size:10px;">연결된 왈이 도감</p>
             <p class="log-row-card__title" style="font-size:13px;">${escapeHtml(wali.name)}</p>
           </div>
-          <span class="circle-btn circle-btn--34 circle-btn--white">→</span>
+          <span class="circle-btn circle-btn--34 circle-btn--white">${ARROW_R_SM}</span>
         </button>
 
         <div class="timeline-card">
@@ -1542,7 +1594,7 @@
           </div>
           <div class="cta-row-2">
             <button type="button" class="cta-btn cta-btn--cream" id="addToCartSheetBtn">장바구니 담기</button>
-            <button type="button" class="cta-btn cta-btn--yellow" id="buyNowSheetBtn">바로 주문하기 →</button>
+            <button type="button" class="cta-btn cta-btn--yellow" id="buyNowSheetBtn">바로 주문하기 ${ARROW_R_SM}</button>
           </div>
         `, container => {
           container.querySelector('#optSampler').addEventListener('click', () => { pickedSize = 'sampler'; renderBuySheet(); });
@@ -1578,7 +1630,7 @@
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--qr">
         <div class="top-bar">
-          <button type="button" class="circle-btn circle-btn--cream" id="qrBackBtn">←</button>
+          <button type="button" class="circle-btn circle-btn--cream" id="qrBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">제품 QR 스캔</h1>
           <span style="width:36px;"></span>
         </div>
@@ -1851,7 +1903,7 @@
         <div class="snack-hero-card" style="padding:36px 20px;">
           <p class="bento-card__name">장바구니가 비어 있어요</p>
           <p class="bento-card__desc" style="margin-bottom:8px;">간식 상세에서 마음에 드는 간식을 담아보세요</p>
-          <button type="button" class="pill pill--yellow" id="cartGoSnacksBtn">간식 둘러보기 →</button>
+          <button type="button" class="pill pill--yellow" id="cartGoSnacksBtn">간식 둘러보기 ${ARROW_R_SM}</button>
         </div>
       `
       : cart.map(item => {
@@ -1888,7 +1940,7 @@
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--tight">
         <div class="top-bar">
-          <button type="button" class="circle-btn circle-btn--cream" id="cartBackBtn">←</button>
+          <button type="button" class="circle-btn circle-btn--cream" id="cartBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">장바구니</h1>
           <span class="pill pill--yellow pill--sm">${cart.length}개</span>
         </div>
@@ -1922,7 +1974,7 @@
           </div>
 
           <button type="button" class="primary-cta" id="cartOrderBtn">
-            ${totals.selectedCount > 0 ? `${formatWon(totals.total)} 주문하기  →` : '주문할 상품을 선택해 주세요'}
+            ${totals.selectedCount > 0 ? `${formatWon(totals.total)} 주문하기 ${ARROW_R_SM}` : '주문할 상품을 선택해 주세요'}
           </button>
         ` : ''}
       </div>
@@ -1931,7 +1983,7 @@
     document.getElementById('cartBackBtn').addEventListener('click', goBack);
     const goSnacksBtn = document.getElementById('cartGoSnacksBtn');
     if (goSnacksBtn) {
-      goSnacksBtn.addEventListener('click', () => navigate('snack-detail', { snackFromTab: true }));
+      goSnacksBtn.addEventListener('click', () => navigate('snacks'));
     }
 
     const toggleAllBtn = document.getElementById('cartToggleAllBtn');
@@ -1996,7 +2048,7 @@
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--tight">
         <div class="top-bar">
-          <button type="button" class="circle-btn circle-btn--cream" id="chkBackBtn">←</button>
+          <button type="button" class="circle-btn circle-btn--cream" id="chkBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">주문 / 결제</h1>
           <span class="pill pill--cream pill--sm">${totals.selectedCount}건</span>
         </div>
@@ -2165,6 +2217,9 @@
         break;
       case 'dex-detail':
         renderDexDetail();
+        break;
+      case 'snacks':
+        renderSnacksList();
         break;
       case 'snack-detail':
         renderSnackDetail();
