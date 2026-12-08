@@ -282,26 +282,7 @@
     }
   ];
 
-  const DEFAULT_CART = [
-    {
-      id: 'cart-1',
-      snackId: 'sweetpotato-chip',
-      optionLabel: '20g 샘플러 · 바삭·오독',
-      unitPrice: 4900,
-      qty: 2,
-      rebite: true,
-      selected: true
-    },
-    {
-      id: 'cart-2',
-      snackId: 'duck-jerky',
-      optionLabel: '80g 본품 · 말랑·촉촉',
-      unitPrice: 12900,
-      qty: 1,
-      rebite: false,
-      selected: true
-    }
-  ];
+  const DEFAULT_CART = [];
 
   const DEFAULT_ADDRESS = {
     recipient: '왈이 보호자',
@@ -327,7 +308,11 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.walis) && Array.isArray(parsed.logs)) {
-          if (!Array.isArray(parsed.cart)) parsed.cart = clone(DEFAULT_CART);
+          if (!Array.isArray(parsed.cart)) {
+            parsed.cart = [];
+          } else {
+            parsed.cart = parsed.cart.filter(c => c.id !== 'cart-1' && c.id !== 'cart-2');
+          }
           if (!parsed.address) parsed.address = clone(DEFAULT_ADDRESS);
           if (Array.isArray(parsed.pets)) {
             parsed.pets.forEach(p => {
