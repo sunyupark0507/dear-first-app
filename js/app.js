@@ -106,6 +106,19 @@
     return `${Number(num || 0).toLocaleString('ko-KR')}원`;
   }
 
+  function renderCartIconBtn(id) {
+    const count = Store.getCart().length;
+    return `
+      <button type="button" class="circle-btn circle-btn--cream cart-icon-btn" id="${id}" aria-label="장바구니">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 8h12l-1 12H7L6 8Z"></path>
+          <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+        </svg>
+        ${count > 0 ? `<span class="cart-icon-badge">${count}</span>` : ''}
+      </button>
+    `;
+  }
+
   function compressImageFile(file, maxDim = 540, quality = 0.78) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -347,7 +360,7 @@
           <div class="top-bar">
             <img class="brand-logo" src="assets/logo-dearfirst.png?v=11" alt="DEAR FIRST" />
             <div class="top-actions">
-              <button type="button" class="pill pill--cream" id="homeCartBtn">장바구니 ${Store.getCart().length}</button>
+              ${renderCartIconBtn('homeCartBtn')}
               <button type="button" class="pill pill--cream" id="homeQrBtn">QR 스캔</button>
               <button type="button" class="pill pill--yellow" id="homePetBtn">${escapeHtml(pet.name)} ▾</button>
             </div>
@@ -700,7 +713,7 @@
           <div class="record-banner__top">
             <button type="button" class="circle-btn circle-btn--32 circle-btn--white" id="recCloseBtn">✕</button>
             <span class="pill pill--white">${formatDateDot(f.date)}</span>
-            <span class="pill pill--white pill--sm">1 / 2</span>
+            <span style="width:32px;"></span>
           </div>
           <div class="record-banner__copy">
             <h2 class="display-title record-banner__title">오늘의 한 입 기록</h2>
@@ -956,21 +969,21 @@
     `).join('');
 
     screenRoot.innerHTML = `
-      <div class="screen-body screen-body--flush">
+      <div class="screen-body screen-body--flush screen-body--dex">
         <div class="top-bar top-bar--padded">
           <img class="brand-logo" src="assets/logo-dearfirst.png?v=11" alt="DEAR FIRST" />
           <span class="pill pill--cream">수집 ${collected} / ${walis.length} · ${pct}%</span>
         </div>
 
-        <div class="dex-progress-bars">${barsHtml}</div>
+        <div class="dex-center-stage">
+          <div class="dex-header-copy">
+            <h1 class="display-title">왈이 도감</h1>
+            <p>카드를 옆으로 넘겨 변신한 왈이를 만나보세요</p>
+          </div>
 
-        <div class="dex-header-copy">
-          <h1 class="display-title">왈이 도감</h1>
-          <p>카드를 옆으로 넘겨 변신한 왈이를 만나보세요</p>
-        </div>
-
-        <div class="dex-carousel-viewport" id="dexViewport">
-          ${cardsHtml}
+          <div class="dex-carousel-viewport" id="dexViewport">
+            ${cardsHtml}
+          </div>
         </div>
 
         <div class="dex-footer">
@@ -984,7 +997,6 @@
 
     const viewport = document.getElementById('dexViewport');
     const cardEls = Array.from(viewport.querySelectorAll('[data-dex-card]'));
-    const barEls = Array.from(screenRoot.querySelectorAll('[data-dex-bar]'));
     const dotEls = Array.from(screenRoot.querySelectorAll('[data-dex-dot]'));
     const ctaBtn = document.getElementById('dexOpenDetailBtn');
 
@@ -1014,11 +1026,6 @@
             ? `#${w.num} · ${w.collected ? '수집 완료' : '미발견'}`
             : `#${w.num}`;
         }
-      });
-
-      barEls.forEach((b, idx) => {
-        b.classList.toggle('is-active', idx === ui.dexIndex);
-        b.classList.toggle('is-collected', idx !== ui.dexIndex && walis[idx].collected);
       });
 
       dotEls.forEach((d, idx) => {
@@ -1390,22 +1397,20 @@
       <div class="screen-body screen-body--tight">
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--cream" id="snackBackBtn">←</button>
-          <span class="pill pill--cream">${escapeHtml(snack.code)} · FIRST BITE</span>
-          <div class="top-actions">
-            <button type="button" class="pill pill--cream pill--sm" id="snackCartTopBtn">장바구니 ${Store.getCart().length}</button>
-            <button type="button" class="circle-btn circle-btn--yellow circle-btn--heart ${snack.liked ? 'is-liked' : 'is-unliked'}" id="snackLikeBtn" aria-label="찜하기">
-              <img src="assets/icon-heart.png" alt="" />
-            </button>
-          </div>
+          <h1 class="top-bar__title">간식 상세</h1>
+          ${renderCartIconBtn('snackCartTopBtn')}
         </div>
 
         ${switcherHtml}
 
         <div class="snack-hero-card">
+          <button type="button" class="circle-btn circle-btn--white circle-btn--heart snack-hero-like ${snack.liked ? 'is-liked' : 'is-unliked'}" id="snackLikeBtn" aria-label="찜하기">
+            <img src="assets/icon-heart.png" alt="" />
+          </button>
           <div class="snack-hero-circle">
             <img src="${snack.image}" alt="${escapeHtml(snack.name)}" />
           </div>
-          <h1 class="display-title snack-hero-name">${escapeHtml(snack.name)}</h1>
+          <h2 class="display-title snack-hero-name">${escapeHtml(snack.name)}</h2>
           <div class="snack-tags">
             <span class="pill pill--yellow pill--sm">${escapeHtml(snack.ingredient)}</span>
             <span class="pill pill--blue pill--sm">${escapeHtml(snack.texture)}</span>
@@ -1665,9 +1670,15 @@
 
     document.getElementById('qrBackBtn').addEventListener('click', goBack);
 
+    const flashTopBtn = document.getElementById('qrFlashTopBtn');
+
     const handleFlashToggle = async () => {
       const res = await QR.toggleFlash();
       flashPill.textContent = res.isOn ? '플래시 ON' : '플래시 OFF';
+      if (flashTopBtn) {
+        flashTopBtn.classList.toggle('circle-btn--yellow', res.isOn);
+        flashTopBtn.classList.toggle('circle-btn--blue', !res.isOn);
+      }
       if (res.simulated) {
         viewfinder.style.filter = res.isOn ? 'brightness(1.18)' : '';
       }
@@ -1675,19 +1686,16 @@
       else showToast(res.isOn ? '플래시를 켰어요 ⚡' : '플래시를 껐어요');
     };
 
-    document.getElementById('qrFlashTopBtn').addEventListener('click', handleFlashToggle);
+    flashTopBtn.addEventListener('click', handleFlashToggle);
     flashPill.addEventListener('click', handleFlashToggle);
 
-    document.getElementById('qrFlipBtn').addEventListener('click', () => {
-      QR.flipCamera(videoEl);
-      showToast('카메라 전환을 시도했어요');
-    });
-
-    // Tap viewfinder to trigger hardware autofocus
-    document.getElementById('qrTargetBox').addEventListener('click', async () => {
+    // AUTO FOCUS button triggers hardware autofocus (does NOT flip camera)
+    const triggerAutoFocus = async () => {
       const ok = await QR.refocus();
-      if (ok) showToast('초점을 다시 맞췄어요');
-    });
+      showToast(ok ? '초점을 다시 맞췄어요' : '자동 초점이 활성화되어 있어요');
+    };
+    document.getElementById('qrFlipBtn').addEventListener('click', triggerAutoFocus);
+    document.getElementById('qrTargetBox').addEventListener('click', triggerAutoFocus);
 
     // Manual code registration
     const manualInput = document.getElementById('qrManualInput');
