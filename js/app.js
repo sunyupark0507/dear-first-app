@@ -728,9 +728,7 @@
 
         <button type="button" class="safety-toggle ${!f.safe ? 'is-warning' : ''}" id="recSafetyToggle">
           <span class="safety-toggle__check">${!f.safe ? '✓' : ''}</span>
-          <span class="safety-toggle__text">
-            ${!f.safe ? '먹은 뒤 이상 반응이 생겼어요 (주의 원료 기록)' : '먹은 뒤 이상 반응이 있었어요 (선택)'}
-          </span>
+          <span class="safety-toggle__text">먹은 뒤 이상 반응이 있었어요 (선택)</span>
         </button>
 
         ${!f.safe ? `
