@@ -2001,7 +2001,6 @@
           <div class="pay-grid">
             ${payMethods.map(pm => `
               <button type="button" class="pay-option ${ui.paymentMethod === pm ? 'is-selected' : ''}" data-pay-method="${pm}">
-                ${ui.paymentMethod === pm ? '<span>✓</span>' : ''}
                 <span>${pm}</span>
               </button>
             `).join('')}
@@ -2084,7 +2083,9 @@
     screenRoot.querySelectorAll('[data-pay-method]').forEach(btn => {
       btn.addEventListener('click', () => {
         ui.paymentMethod = btn.dataset.payMethod;
-        render();
+        screenRoot.querySelectorAll('[data-pay-method]').forEach(b => {
+          b.classList.toggle('is-selected', b.dataset.payMethod === ui.paymentMethod);
+        });
       });
     });
 

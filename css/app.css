@@ -2514,17 +2514,21 @@ img {
   border-radius: 18px;
   padding: 12px 10px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--ink-72);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.pay-option:active {
+  transform: none;
 }
 
 .pay-option.is-selected {
   background: var(--accent-blue);
-  font-weight: 700;
   color: var(--ink);
 }
 
