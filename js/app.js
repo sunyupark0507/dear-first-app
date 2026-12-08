@@ -1161,10 +1161,11 @@
     const logs = Store.getLogsByWali(wali.id);
     const waliPref = Store.getWaliPreference(wali.id);
 
+    const cs = wali.customStats || {};
     const dynamicStats = [
-      { label: '기호도', value: waliPref.taste5, color: 'yellow' },
-      { label: '첫 입 반응', value: waliPref.attitude5, color: 'yellow' },
-      { label: '재급여 의사', value: waliPref.repurchase5, color: 'blue' }
+      { key: 'taste5', label: '기호도', value: cs.taste5 ?? waliPref.taste5, color: 'yellow' },
+      { key: 'attitude5', label: '첫 입 반응', value: cs.attitude5 ?? waliPref.attitude5, color: 'yellow' },
+      { key: 'repurchase5', label: '재급여 의사', value: cs.repurchase5 ?? waliPref.repurchase5, color: 'blue' }
     ];
 
     let tabBodyHtml = '';
@@ -1173,13 +1174,13 @@
         const dots = [1, 2, 3, 4, 5].map(n => {
           const filled = n <= st.value;
           const cls = filled ? (st.color === 'blue' ? 'is-blue' : 'is-yellow') : '';
-          return `<span class="stat-dot ${cls}"></span>`;
+          return `<button type="button" class="stat-dot ${cls}" data-stat-key="${st.key}" data-stat-val="${n}" data-stat-label="${st.label}" data-stat-color="${st.color}" aria-label="${st.label} ${n}점"></button>`;
         }).join('');
         return `
-          <div class="stat-row">
+          <div class="stat-row" data-stat-row="${st.key}">
             <span class="stat-row__label">${escapeHtml(st.label)}</span>
             <div class="stat-dots">${dots}</div>
-            <span class="stat-row__val">${st.value} / 5</span>
+            <span class="stat-row__val" data-stat-num="${st.key}">${st.value} / 5</span>
           </div>
         `;
       }).join('');
@@ -1333,6 +1334,29 @@
       btn.addEventListener('click', () => {
         ui.dexDetailTab = btn.dataset.dtab;
         render();
+      });
+    });
+
+    screenRoot.querySelectorAll('[data-stat-key]').forEach(dotBtn => {
+      dotBtn.addEventListener('click', () => {
+        const key = dotBtn.dataset.statKey;
+        const val = Number(dotBtn.dataset.statVal);
+        const label = dotBtn.dataset.statLabel;
+        const color = dotBtn.dataset.statColor;
+        Store.setWaliStat(wali.id, key, val);
+
+        // Update dots & score in-place with zero flicker
+        const row = screenRoot.querySelector(`[data-stat-row="${key}"]`);
+        if (row) {
+          row.querySelectorAll('[data-stat-key]').forEach(b => {
+            const n = Number(b.dataset.statVal);
+            b.classList.toggle('is-yellow', color === 'yellow' && n <= val);
+            b.classList.toggle('is-blue', color === 'blue' && n <= val);
+          });
+          const numEl = row.querySelector(`[data-stat-num="${key}"]`);
+          if (numEl) numEl.textContent = `${val} / 5`;
+        }
+        showToast(`${label} ${val} / 5로 저장했어요`);
       });
     });
 

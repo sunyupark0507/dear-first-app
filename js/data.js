@@ -476,6 +476,14 @@
       return w.liked;
     },
 
+    setWaliStat(waliId, key, value) {
+      const w = this.getWali(waliId);
+      if (!w) return;
+      if (!w.customStats) w.customStats = {};
+      w.customStats[key] = Math.max(1, Math.min(5, Number(value)));
+      saveState();
+    },
+
     getCollectedCount() {
       return state.walis.filter(w => w.collected).length;
     },

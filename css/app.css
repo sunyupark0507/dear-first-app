@@ -1645,10 +1645,16 @@ img {
 }
 
 .stat-dot {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 999px;
   background: var(--bg-cream);
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.14s var(--ease-spring);
+}
+
+.stat-dot:active {
+  transform: scale(0.88);
 }
 
 .stat-dot.is-yellow { background: var(--accent-yellow); }
