@@ -459,7 +459,7 @@
         <input type="text" class="qr-code-input" id="newPetNameInput" placeholder="새 반려견 이름 입력 (예: 두부)" style="background:var(--bg-cream);" />
         <button type="button" class="qr-register-btn" id="addPetSubmitBtn">추가</button>
       </div>
-      <button type="button" class="cta-btn cta-btn--cream" id="resetDemoBtn" style="width:100%; margin-top:12px; font-size:11.5px;">도감 · 기록 모두 초기화 (발표 리허설용)</button>
+      <button type="button" class="cta-btn cta-btn--cream" id="resetDemoBtn" style="width:100%; margin-top:12px; font-size:11.5px;">도감 · 기록 모두 초기화</button>
     `, container => {
       container.querySelectorAll('[data-pick-pet]').forEach(btn => {
         btn.addEventListener('click', () => {
