@@ -106,6 +106,8 @@
   const ARROW_L = `<img class="icon-arrow" src="assets/icon-arrow-left.png" alt="이전" />`;
   const ARROW_R = `<img class="icon-arrow icon-arrow--right" src="assets/icon-arrow-left.png" alt="" />`;
   const ARROW_R_SM = `<img class="icon-arrow icon-arrow--sm icon-arrow--right" src="assets/icon-arrow-left.png" alt="" />`;
+  const PLUS_ICON = `<img class="icon-plus" src="assets/icon-plus.png" alt="추가" />`;
+  const PLUS_SM = `<img class="icon-plus icon-plus--sm" src="assets/icon-plus.png" alt="" />`;
 
   function formatWon(num) {
     return `${Number(num || 0).toLocaleString('ko-KR')}원`;
@@ -392,7 +394,7 @@
             </button>
 
             <button type="button" class="hero-peek-log" id="homeQuickLog">
-              <span class="circle-btn circle-btn--32 circle-btn--white">+</span>
+              <span class="circle-btn circle-btn--32 circle-btn--white">${PLUS_ICON}</span>
               <span class="hero-peek-log__label">오늘<br>기록</span>
               <span class="hero-peek-log__date">${formatShortMD(todayStr)}</span>
             </button>
@@ -570,7 +572,7 @@
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--38 circle-btn--cream" id="calBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">한 입 캘린더</h1>
-          <button type="button" class="circle-btn circle-btn--38 circle-btn--yellow" id="calAddTopBtn">+</button>
+          <button type="button" class="circle-btn circle-btn--38 circle-btn--yellow" id="calAddTopBtn">${PLUS_ICON}</button>
         </div>
 
         <div class="cal-summary">
@@ -617,7 +619,7 @@
         <div class="log-row-list">
           ${dayLogsHtml}
           <button type="button" class="log-row-card log-row-card--cta" id="calAddNewLogBtn">
-            <span class="circle-btn circle-btn--38 circle-btn--white">+</span>
+            <span class="circle-btn circle-btn--38 circle-btn--white">${PLUS_ICON}</span>
             <div class="log-row-card__info">
               <p class="log-row-card__title">${selLabel} 새 간식 기록하기</p>
               <p class="log-row-card__sub">간식 · 기호도 · 접근 태도 · 메모 입력</p>
@@ -707,7 +709,7 @@
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--38 circle-btn--cream" id="recBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">오늘의 기록</h1>
-          <button type="button" class="circle-btn circle-btn--38 circle-btn--yellow" id="recQrQuickBtn" title="QR로 간식 찾기">+</button>
+          <button type="button" class="circle-btn circle-btn--38 circle-btn--yellow" id="recQrQuickBtn" title="QR로 간식 찾기">${PLUS_ICON}</button>
         </div>
 
         <div class="record-banner">
@@ -789,7 +791,7 @@
             <label class="photo-add-box" for="recPhotoInput" style="cursor:pointer;">
               ${f.photo
                 ? `<img class="photo-preview" src="${f.photo}" alt="첨부 사진" />`
-                : `<span class="circle-btn circle-btn--30 circle-btn--white">+</span><span class="photo-add-box__label">사진 추가</span>`
+                : `<span class="circle-btn circle-btn--30 circle-btn--white">${PLUS_ICON}</span><span class="photo-add-box__label">사진 추가</span>`
               }
               <input type="file" id="recPhotoInput" accept="image/*" hidden />
             </label>
@@ -1319,7 +1321,7 @@
 
           ${tabBodyHtml}
 
-          <button type="button" class="primary-cta" id="dexDetAddRecord">+ ${escapeHtml(wali.ingredient)} 간식 기록하기</button>
+          <button type="button" class="primary-cta" id="dexDetAddRecord">${PLUS_SM}${escapeHtml(wali.ingredient)} 간식 기록하기</button>
         </div>
       </div>
     `;
@@ -1533,7 +1535,7 @@
 
         <div class="cta-row-2">
           <button type="button" class="cta-btn cta-btn--cream" id="snackReorderBtn">다시 구매하기</button>
-          <button type="button" class="cta-btn cta-btn--yellow" id="snackAddLogBtn">+ 반응 기록하기</button>
+          <button type="button" class="cta-btn cta-btn--yellow" id="snackAddLogBtn">${PLUS_SM}반응 기록하기</button>
         </div>
       </div>
     `;
@@ -1854,7 +1856,7 @@
 
         <div class="cta-row-2">
           <button type="button" class="cta-btn cta-btn--cream" id="qrResSnackBtn">간식 상세 보기</button>
-          <button type="button" class="cta-btn cta-btn--yellow" id="qrResLogBtn">+ 바로 기록하기</button>
+          <button type="button" class="cta-btn cta-btn--yellow" id="qrResLogBtn">${PLUS_SM}바로 기록하기</button>
         </div>
       `, container => {
         container.querySelector('#qrResSnackBtn').addEventListener('click', () => {

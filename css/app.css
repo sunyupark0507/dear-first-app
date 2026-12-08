@@ -1739,6 +1739,22 @@ img {
   transform: scaleX(-1);
 }
 
+.icon-plus {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.icon-plus--sm {
+  width: 11px;
+  height: 11px;
+  margin-right: 3px;
+  transform: translateY(-1px);
+}
+
 .cart-icon-btn {
   position: relative;
 }
@@ -1747,6 +1763,7 @@ img {
   width: 19px;
   height: 19px;
   object-fit: contain;
+  transform: translate(-1.5px, -0.5px);
 }
 
 .snack-catalog-grid {
