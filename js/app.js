@@ -14,15 +14,26 @@
   const DOW_KR = ['일', '월', '화', '수', '목', '금', '토'];
   const DOW_FULL_KR = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
 
+  function toDateStr(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getTodayStr() {
+    return toDateStr(new Date());
+  }
+
+  const TODAY_OBJ = new Date();
+  const TODAY_STR = toDateStr(TODAY_OBJ);
+
   // App UI State
   const ui = {
     route: 'home',         // home | calendar | record | dex | dex-detail | snack-detail | qr | cart | checkout
     history: [],
     transition: 'none',    // none | push | pop | modal | tab
     calSlideDir: '',       // '' | next | prev
-    calYear: 2026,
-    calMonth: 11,          // 1-12
-    selectedDate: '2026-11-21',
+    calYear: TODAY_OBJ.getFullYear(),
+    calMonth: TODAY_OBJ.getMonth() + 1, // 1-12
+    selectedDate: TODAY_STR,
     dexIndex: 0,
     activeWaliId: 'sweetpotato',
     dexDetailTab: 'stats', // stats | snacks | logs
@@ -30,7 +41,7 @@
     snackFromTab: false,
     paymentMethod: '카카오페이',
     recordForm: {
-      date: '2026-11-21',
+      date: TODAY_STR,
       snackId: 'sweetpotato-chip',
       taste: '다 먹었어요',
       attitude: '냄새 맡고 바로 먹음',
@@ -168,7 +179,7 @@
 
     if (route === 'record') {
       ui.recordForm = {
-        date: opts.date || ui.selectedDate || '2026-11-21',
+        date: opts.date || ui.selectedDate || getTodayStr(),
         snackId: opts.snackId || ui.activeSnackId || 'sweetpotato-chip',
         taste: '다 먹었어요',
         attitude: '냄새 맡고 바로 먹음',
@@ -288,16 +299,17 @@
     const latestSnack = latestLog ? Store.getSnack(latestLog.snackId) : Store.getSnack('sweetpotato-chip');
     const recommendSnack = Store.getSnack('duck-jerky');
 
-    // Weekly strip: 2026-11-17 (월) ~ 2026-11-23 (일)
-    const weekDates = [
-      { dow: '월', day: 17, date: '2026-11-17' },
-      { dow: '화', day: 18, date: '2026-11-18' },
-      { dow: '수', day: 19, date: '2026-11-19' },
-      { dow: '목', day: 20, date: '2026-11-20' },
-      { dow: '금', day: 21, date: '2026-11-21', isToday: true },
-      { dow: '토', day: 22, date: '2026-11-22' },
-      { dow: '일', day: 23, date: '2026-11-23' }
-    ];
+    // Dynamic weekly strip: real Mon–Sun week containing today
+    const now = new Date();
+    const todayStr = toDateStr(now);
+    const todayDowMon0 = (now.getDay() + 6) % 7; // Mon=0 .. Sun=6
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - todayDowMon0);
+    const weekLabels = ['월', '화', '수', '목', '금', '토', '일'];
+    const weekDates = weekLabels.map((dow, i) => {
+      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      const ds = toDateStr(d);
+      return { dow, day: d.getDate(), date: ds, isToday: ds === todayStr };
+    });
 
     const weekHtml = weekDates.map(w => {
       const hasLog = Store.getLogsByDate(w.date).length > 0;
@@ -358,7 +370,7 @@
             <button type="button" class="hero-peek-log" id="homeQuickLog">
               <span class="circle-btn circle-btn--32 circle-btn--white">+</span>
               <span class="hero-peek-log__label">오늘<br>기록</span>
-              <span class="hero-peek-log__date">11.21</span>
+              <span class="hero-peek-log__date">${formatShortMD(todayStr)}</span>
             </button>
           </div>
         </section>
@@ -413,7 +425,7 @@
     document.getElementById('homePetBtn').addEventListener('click', openPetSheet);
     document.getElementById('homeGoDexLink').addEventListener('click', () => navigate('dex'));
     document.getElementById('homeHeroWali').addEventListener('click', () => navigate('dex'));
-    document.getElementById('homeQuickLog').addEventListener('click', () => navigate('record', { date: '2026-11-21' }));
+    document.getElementById('homeQuickLog').addEventListener('click', () => navigate('record', { date: todayStr }));
     document.getElementById('homeGoSnacks').addEventListener('click', () => navigate('snack-detail', { snackFromTab: true }));
     document.getElementById('homeRecentSnack').addEventListener('click', () => navigate('snack-detail', { snackId: latestSnack.id, snackFromTab: false }));
     document.getElementById('homeRecSnack').addEventListener('click', () => navigate('snack-detail', { snackId: recommendSnack.id, snackFromTab: false }));
