@@ -2526,3 +2526,104 @@ img {
   font-weight: 700;
   color: var(--ink);
 }
+
+/* ==========================================================================
+   Global Comfortable Typography Scale (Desktop + Mobile)
+   ========================================================================== */
+.top-bar__title { font-size: 18px; }
+.home-greeting { font-size: 26px; }
+.section-header__title { font-size: 17px; }
+.section-header__link { font-size: 13px; }
+.pill { font-size: 12.5px; padding: 7px 13px; }
+.pill--sm { font-size: 11.5px; padding: 5px 11px; }
+.pill--xs { font-size: 11px; padding: 4px 10px; }
+.week-day__dow { font-size: 12px; }
+.week-day__circle { font-size: 14px; }
+.hero-wali-card__title { font-size: 17px; }
+.hero-wali-card__sub { font-size: 12.5px; }
+.hero-peek-log__label { font-size: 13px; }
+.hero-peek-log__date { font-size: 11.5px; }
+.bento-card__name { font-size: 15.5px; }
+.bento-card__desc { font-size: 12px; }
+.bento-card__foot { font-size: 12.5px; }
+.dock-tab__label { font-size: 11px; }
+
+.cal-big-date__month { font-size: 14.5px; }
+.cal-big-date__year { font-size: 12.5px; }
+.cal-card__month-title { font-size: 16.5px; }
+.cal-weekday { font-size: 12px; }
+.cal-cell { font-size: 13.5px; }
+.cal-cell--selected { font-size: 14.5px; }
+
+.record-banner__title { font-size: 22px; }
+.record-banner__sub { font-size: 12px; }
+.form-field__label { font-size: 14.5px; }
+.option-card { font-size: 13.5px; }
+.attitude-pill { font-size: 12.5px; }
+.safety-toggle__text { font-size: 13.5px; }
+.allergy-warning-box__msg { font-size: 12.5px; }
+.allergy-chip { font-size: 12px; padding: 7px 12px; }
+.first-aid-card__title { font-size: 13px; }
+.first-aid-list { font-size: 12.5px; line-height: 1.5; }
+.first-aid-vet { font-size: 12px; line-height: 1.5; }
+.photo-add-box__label { font-size: 11.5px; }
+.memo-textarea { font-size: 13px; }
+
+.log-row-card__title { font-size: 14.5px; }
+.log-row-card__sub { font-size: 12px; }
+.timeline-item__title { font-size: 13.5px; }
+.timeline-item__memo { font-size: 12px; }
+.stat-row__label { font-size: 13.5px; width: 88px; }
+.stat-row__val { font-size: 13.5px; }
+.related-card__name { font-size: 13.5px; }
+.related-card__sub { font-size: 11.5px; }
+.sheet-tab { font-size: 14.5px; }
+.sheet-title { font-size: 20px; }
+.sheet-sub { font-size: 13px; }
+
+.dex-header-copy h1 { font-size: 26px; }
+.dex-header-copy p { font-size: 13.5px; }
+.dex-card__name { font-size: 26px; }
+.dex-card__meta { font-size: 13px; }
+.dex-detail-name { font-size: 30px; }
+.snack-hero-name { font-size: 24px; }
+
+.qr-copy h1 { font-size: 25px; }
+.qr-copy p { font-size: 13px; }
+.qr-status-pill { font-size: 12px; }
+.qr-manual-card__title { font-size: 14.5px; }
+.qr-code-input { font-size: 13.5px; }
+.qr-register-btn { font-size: 13.5px; }
+.qr-helper-btn { font-size: 12.5px; }
+
+.price-text { font-size: 16.5px; }
+.price-summary-row { font-size: 13.5px; }
+.price-summary-total { font-size: 15px; }
+.price-summary-total strong { font-size: 18px; }
+.checkout-final-box { font-size: 14.5px; }
+.checkout-final-box strong { font-size: 19px; }
+.delivery-memo-select { font-size: 12.5px; }
+.pay-option { font-size: 13.5px; }
+.primary-cta { font-size: 15.5px; }
+.cta-btn { font-size: 14px; }
+
+@media (max-width: 480px) {
+  .top-bar__title { font-size: 20px; }
+  .home-greeting { font-size: 29px; }
+  .section-header__title { font-size: 18.5px; }
+  .form-field__label { font-size: 16px; }
+  .bento-card__name { font-size: 16.5px; }
+  .log-row-card__title { font-size: 15.5px; }
+  .log-row-card__sub { font-size: 13px; }
+  .timeline-item__title { font-size: 14.5px; }
+  .timeline-item__memo { font-size: 12.5px; }
+  .option-card { font-size: 15px; }
+  .attitude-pill { font-size: 14px; }
+  .safety-toggle__text { font-size: 14.5px; }
+  .first-aid-card__title { font-size: 14px; }
+  .first-aid-list { font-size: 13px; }
+  .first-aid-vet { font-size: 12.5px; }
+  .primary-cta { font-size: 16.5px; }
+  .cta-btn { font-size: 15px; }
+  .dock-tab__label { font-size: 12px; }
+}
