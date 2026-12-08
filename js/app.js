@@ -1534,7 +1534,7 @@
         </div>
 
         <div class="cta-row-2">
-          <button type="button" class="cta-btn cta-btn--cream" id="snackReorderBtn">다시 구매하기</button>
+          <button type="button" class="cta-btn cta-btn--cream" id="snackReorderBtn">${logs.length > 0 ? '다시 구매하기' : '구매하기'}</button>
           <button type="button" class="cta-btn cta-btn--yellow" id="snackAddLogBtn">${PLUS_SM}반응 기록하기</button>
         </div>
       </div>
