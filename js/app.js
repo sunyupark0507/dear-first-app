@@ -1726,15 +1726,13 @@
               <button type="button" class="qr-register-btn" id="qrManualSubmit">등록</button>
             </div>
           </div>
-        </div>
 
-        <div class="qr-bottom-stage">
           <div class="qr-helper-row">
             <label class="qr-helper-btn" for="qrImageUpload" style="cursor:pointer;">
               QR 사진으로 스캔
               <input type="file" id="qrImageUpload" accept="image/*" hidden />
             </label>
-            <button type="button" class="qr-helper-btn qr-helper-btn--blue" id="qrShowSamplesBtn">테스트 QR 보기</button>
+            <button type="button" class="qr-helper-btn qr-helper-btn--yellow" id="qrShowSamplesBtn">테스트 QR 보기</button>
           </div>
         </div>
       </div>
