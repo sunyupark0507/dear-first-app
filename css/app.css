@@ -1057,7 +1057,7 @@ img {
   flex-direction: column;
   justify-content: space-between;
   gap: 8px;
-  min-height: 110px;
+  min-height: 116px;
 }
 
 .record-banner__top {
@@ -1089,10 +1089,10 @@ img {
 
 .record-banner__mascot {
   position: absolute;
-  right: -56px;
-  top: -4px;
-  width: 224px;
-  height: 222px;
+  right: -66px;
+  top: 6px;
+  width: 214px;
+  height: 212px;
   pointer-events: none;
   z-index: 1;
 }
