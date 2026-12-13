@@ -40,9 +40,9 @@
   --ink-45: rgba(31, 42, 68, 0.45);
 
   --font-display: 'OkDandan', 'KoPub Dotum', sans-serif;
-  --font-num: 'OkMallangB', 'Nunito', sans-serif;
+  --font-num: 'OkMallangB', 'KoPub Dotum', sans-serif;
   --font-body: 'KoPub Dotum', 'KoPubWorldDotum', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-stat: 'Nunito', 'KoPub Dotum', sans-serif;
+  --font-stat: 'KoPub Dotum', 'KoPubWorldDotum', -apple-system, BlinkMacSystemFont, sans-serif;
 
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1249,6 +1249,9 @@ img {
   font-weight: 700;
   color: #b71c1c;
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .first-aid-list {
@@ -1270,6 +1273,34 @@ img {
   font-weight: 700;
   line-height: 1.45;
   color: #b71c1c;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.first-aid-vet .icon-svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.icon-svg {
+  display: inline-block;
+  vertical-align: -0.14em;
+  flex-shrink: 0;
+}
+
+.allergy-warning-box__msg {
+  font-size: 11px;
+  font-weight: 700;
+  color: #c62828;
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.allergy-warning-box__msg .icon-svg {
+  margin-top: 2px;
 }
 
 .safety-toggle__check {
@@ -1353,6 +1384,7 @@ img {
   color: var(--ink);
   text-align: center;
   margin-top: auto;
+  margin-bottom: max(28px, calc(env(safe-area-inset-bottom) + 22px));
 }
 
 .primary-cta--blue {
@@ -1776,7 +1808,7 @@ img {
 .snack-catalog-card {
   background: var(--bg-cream);
   border-radius: 22px;
-  padding: 14px;
+  padding: 10px 10px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1786,21 +1818,22 @@ img {
 }
 
 .snack-catalog-card__thumb {
-  width: 78px;
-  height: 78px;
-  border-radius: 999px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
   background: var(--bg-white);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  margin-top: 4px;
+  margin-top: 0;
 }
 
 .snack-catalog-card__thumb img {
-  width: 74px;
-  height: 74px;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.12);
   mix-blend-mode: multiply;
 }
 
@@ -1821,8 +1854,9 @@ img {
 
 .snack-catalog-card__price {
   font-family: var(--font-stat);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
   margin-top: auto;
 }
@@ -1955,6 +1989,7 @@ img {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: auto;
+  margin-bottom: max(28px, calc(env(safe-area-inset-bottom) + 22px));
 }
 
 .cta-btn {
@@ -1985,17 +2020,19 @@ img {
    ========================================================================== */
 .screen-body--qr {
   min-height: 100%;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 14px;
+  padding-bottom: max(38px, calc(env(safe-area-inset-bottom) + 28px));
 }
 
 .qr-center-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
-  margin: auto 0;
-  padding: 8px 0;
+  margin: 4px 0 0;
+  padding: 0;
 }
 
 .qr-bottom-stage {
@@ -2003,6 +2040,7 @@ img {
   flex-direction: column;
   gap: 10px;
   width: 100%;
+  margin-top: 0;
 }
 
 .qr-copy {
@@ -2806,7 +2844,123 @@ img {
   .first-aid-card__title { font-size: 14px; }
   .first-aid-list { font-size: 13px; }
   .first-aid-vet { font-size: 12.5px; }
-  .primary-cta { font-size: 16.5px; }
+  .primary-cta { font-size: 16.5px; margin-bottom: max(38px, calc(env(safe-area-inset-bottom) + 30px)); }
+  .cta-row-2 { margin-bottom: max(38px, calc(env(safe-area-inset-bottom) + 30px)); }
   .cta-btn { font-size: 15px; }
   .dock-tab__label { font-size: 12px; }
+}
+
+/* ==========================================================================
+   Pet Profile Photo & KoPub Numeric Alignment (v4)
+   ========================================================================== */
+.pet-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pet-pill-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.pet-profile-row {
+  width: 100%;
+  background: var(--bg-cream);
+  border-radius: 20px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pet-profile-row.is-active {
+  background: var(--accent-yellow);
+}
+
+.pet-avatar-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--bg-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.pet-avatar-btn__img {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.pet-avatar-btn__badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(31, 42, 68, 0.25);
+}
+
+.pet-profile-row__main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pet-photo-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pet-photo-change-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-white);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pet-photo-reset-btn {
+  background: transparent;
+  color: var(--ink-60);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 6px;
+}
+
+.price-text,
+.price-summary-row strong,
+.price-summary-total strong,
+.checkout-final-box strong,
+.cart-icon-badge {
+  font-family: var(--font-stat);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }

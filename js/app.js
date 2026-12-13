@@ -108,6 +108,11 @@
   const ARROW_R_SM = `<img class="icon-arrow icon-arrow--sm icon-arrow--right" src="assets/icon-arrow-left.png" alt="" />`;
   const PLUS_ICON = `<img class="icon-plus" src="assets/icon-plus.png" alt="추가" />`;
   const PLUS_SM = `<img class="icon-plus icon-plus--sm" src="assets/icon-plus.png" alt="" />`;
+  const WARN_ICON = `<svg class="icon-svg icon-svg--warn" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.75L14.5 13.25H1.5L8 1.75Z" fill="#E53935" stroke="#E53935" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 6.2V9.3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.4" r="0.9" fill="#FFFFFF"/></svg>`;
+  const MED_CROSS_ICON = `<svg class="icon-svg icon-svg--cross" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="6" y="1.5" width="4" height="13" rx="1.4" fill="#D32F2F"/><rect x="1.5" y="6" width="13" height="4" rx="1.4" fill="#D32F2F"/></svg>`;
+  const VET_ICON = `<svg class="icon-svg icon-svg--vet" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" fill="#D32F2F"/><rect x="6.75" y="4" width="2.5" height="8" rx="0.8" fill="#FFFFFF"/><rect x="4" y="6.75" width="8" height="2.5" rx="0.8" fill="#FFFFFF"/></svg>`;
+  const PET_ICON = `<svg class="icon-svg icon-svg--pet" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="7.5" cy="8.5" r="2.1" fill="#1F2A44"/><circle cx="16.5" cy="8.5" r="2.1" fill="#1F2A44"/><circle cx="10.5" cy="6" r="2" fill="#1F2A44"/><circle cx="13.5" cy="6" r="2" fill="#1F2A44"/><path d="M12 10.5C9.2 10.5 7 12.8 7 15.2C7 17.2 8.5 18.5 10.4 18.5C11.1 18.5 11.6 18.2 12 18.2C12.4 18.2 12.9 18.5 13.6 18.5C15.5 18.5 17 17.2 17 15.2C17 12.8 14.8 10.5 12 10.5Z" fill="#1F2A44"/></svg>`;
+  const CAMERA_SM_ICON = `<svg class="icon-svg" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.2 5.2C2.2 4.3 2.9 3.6 3.8 3.6H5.1L5.9 2.4C6.1 2.1 6.5 1.9 6.9 1.9H9.1C9.5 1.9 9.9 2.1 10.1 2.4L10.9 3.6H12.2C13.1 3.6 13.8 4.3 13.8 5.2V11.8C13.8 12.7 13.1 13.4 12.2 13.4H3.8C2.9 13.4 2.2 12.7 2.2 11.8V5.2Z" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8.4" r="2.2" stroke="currentColor" stroke-width="1.4"/></svg>`;
 
   function formatWon(num) {
     return `${Number(num || 0).toLocaleString('ko-KR')}원`;
@@ -351,7 +356,7 @@
       : walis.find(w => w.collected);
     const heroPillText = newestWali ? `${newestWali.name} 수집!` : 'QR 찍고 첫 변신!';
     const recentBadgeText = latestLog
-      ? `${formatShortMD(latestLog.date)} ${latestLog.safe === false ? '⚠ 주의' : (latestLog.taste === '다 먹었어요' ? '완식' : '기록')}`
+      ? `${formatShortMD(latestLog.date)} ${latestLog.safe === false ? `${WARN_ICON} 주의` : (latestLog.taste === '다 먹었어요' ? '완식' : '기록')}`
       : '첫 도전';
     const recentDescText = latestLog
       ? `${latestLogWali ? `${latestLogWali.name} · ` : ''}${latestLog.memo}`
@@ -365,7 +370,7 @@
             <div class="top-actions">
               ${renderCartIconBtn('homeCartBtn')}
               <button type="button" class="pill pill--cream" id="homeQrBtn">QR 스캔</button>
-              <button type="button" class="pill pill--yellow" id="homePetBtn">${escapeHtml(pet.name)} ▾</button>
+              <button type="button" class="pill pill--yellow pet-pill-btn" id="homePetBtn">${pet.avatar ? `<img class="pet-pill-avatar" src="${pet.avatar}" alt="" />` : ''}<span>${escapeHtml(pet.name)} ▾</span></button>
             </div>
           </div>
 
@@ -467,19 +472,37 @@
     const state = Store.getState();
     const active = Store.getActivePet();
     const listHtml = state.pets.map(p => `
-      <button type="button" class="log-row-card ${p.id === active.id ? 'log-row-card--cta' : ''}" data-pick-pet="${p.id}">
-        <span class="circle-btn circle-btn--38 circle-btn--white">🐶</span>
-        <div class="log-row-card__info">
-          <p class="log-row-card__title">${escapeHtml(p.name)}</p>
-          <p class="log-row-card__sub">${escapeHtml(p.breed)}</p>
+      <div class="pet-profile-row ${p.id === active.id ? 'is-active' : ''}">
+        <label class="pet-avatar-btn" for="petPhotoInput_${p.id}" title="프로필 사진 변경">
+          ${p.avatar
+            ? `<img class="pet-avatar-btn__img" src="${p.avatar}" alt="${escapeHtml(p.name)}" />`
+            : PET_ICON
+          }
+          <span class="pet-avatar-btn__badge">${CAMERA_SM_ICON}</span>
+          <input type="file" id="petPhotoInput_${p.id}" data-pet-photo-input="${p.id}" accept="image/*" hidden />
+        </label>
+        <div style="flex:1; min-width:0;">
+          <button type="button" class="pet-profile-row__main" data-pick-pet="${p.id}">
+            <div class="log-row-card__info">
+              <p class="log-row-card__title">${escapeHtml(p.name)}</p>
+              <p class="log-row-card__sub">${escapeHtml(p.breed)}</p>
+            </div>
+            ${p.id === active.id ? '<span class="pill pill--white pill--xs">선택됨</span>' : ''}
+          </button>
+          <div class="pet-photo-actions">
+            <label class="pet-photo-change-btn" for="petPhotoInput_${p.id}">
+              ${CAMERA_SM_ICON}
+              <span>${p.avatar ? '사진 변경' : '프로필 사진 등록'}</span>
+            </label>
+            ${p.avatar ? `<button type="button" class="pet-photo-reset-btn" data-reset-pet-photo="${p.id}">기본으로</button>` : ''}
+          </div>
         </div>
-        ${p.id === active.id ? '<span class="pill pill--white pill--xs">선택됨</span>' : ''}
-      </button>
+      </div>
     `).join('');
 
     openSheet(`
-      <h3 class="sheet-title">반려견 프로필 선택</h3>
-      <p class="sheet-sub">함께 취향을 기록할 반려견을 선택하거나 새로 등록하세요.</p>
+      <h3 class="sheet-title">반려견 프로필 관리</h3>
+      <p class="sheet-sub">프로필 사진을 등록·변경하거나 기록할 반려견을 선택하세요.</p>
       <div class="sheet-list">${listHtml}</div>
       <div style="margin-top:14px; display:flex; gap:8px;">
         <input type="text" class="qr-code-input" id="newPetNameInput" placeholder="새 반려견 이름 입력 (예: 두부)" style="background:var(--bg-cream);" />
@@ -493,6 +516,30 @@
           closeSheet();
           render();
           showToast(`${Store.getActivePet().name}의 공간으로 전환했어요!`);
+        });
+      });
+      container.querySelectorAll('[data-pet-photo-input]').forEach(input => {
+        input.addEventListener('change', async e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const petId = input.dataset.petPhotoInput;
+          try {
+            const dataUrl = await compressImageFile(file, 260, 0.82);
+            Store.updatePetAvatar(petId, dataUrl);
+            render();
+            openPetSheet();
+            showToast('반려견 프로필 사진을 변경했어요!');
+          } catch (err) {
+            showToast('사진을 불러오지 못했어요.');
+          }
+        });
+      });
+      container.querySelectorAll('[data-reset-pet-photo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          Store.updatePetAvatar(btn.dataset.resetPetPhoto, '');
+          render();
+          openPetSheet();
+          showToast('기본 프로필 아이콘으로 변경했어요.');
         });
       });
       container.querySelector('#addPetSubmitBtn').addEventListener('click', () => {
@@ -548,7 +595,7 @@
     const dayLogsHtml = dayLogs.map(log => {
       const snack = Store.getSnack(log.snackId);
       const warnBadge = log.safe === false
-        ? `<span class="pill pill--danger pill--xs" style="margin-left:4px;">⚠ 주의</span>`
+        ? `<span class="pill pill--danger pill--xs" style="margin-left:4px; display:inline-flex; align-items:center; gap:3px;">${WARN_ICON} 주의</span>`
         : '';
       return `
         <div class="log-row-card" data-log-snack="${snack.id}" style="cursor:pointer;">
@@ -766,20 +813,21 @@
 
         ${!f.safe ? `
           <div class="allergy-warning-box">
-            <p class="allergy-warning-box__msg">⚠ 어떤 이상 반응이 있었나요? (도감과 간식 상세에 빨간 경고로 표시돼요)</p>
+            <p class="allergy-warning-box__msg">${WARN_ICON}<span>어떤 이상 반응이 있었나요? (도감과 간식 상세에 빨간 경고로 표시돼요)</span></p>
             <div class="allergy-chips">
               ${symptomOptions.map(sym => `
                 <button type="button" class="allergy-chip ${f.allergySymptom === sym ? 'is-selected' : ''}" data-symptom="${sym}">${sym}</button>
               `).join('')}
             </div>
             <div class="first-aid-card">
-              <p class="first-aid-card__title">🩺 이상반응 대처 가이드</p>
+              <p class="first-aid-card__title">${MED_CROSS_ICON}<span>이상반응 대처 가이드</span></p>
               <ul class="first-aid-list">
                 <li><strong>즉시 급여 중단</strong>: 남은 간식을 바로 치우고 해당 원료 급여를 멈춰주세요.</li>
                 <li><strong>집에서 할 수 있는 대처</strong>: ${escapeHtml(activeGuide)}</li>
               </ul>
               <div class="first-aid-vet">
-                🏥 얼굴·입술 부종, 호흡 곤란, 반복 구토·혈변이 보이거나 증상이 가라앉지 않으면 <strong>즉시 가까운 동물병원에 방문</strong>해 주세요. (진료 시 이 기록을 보여주시면 도움이 돼요)
+                ${VET_ICON}
+                <span>얼굴·입술 부종, 호흡 곤란, 반복 구토·혈변이 보이거나 증상이 가라앉지 않으면 <strong>즉시 가까운 동물병원에 방문</strong>해 주세요. (진료 시 이 기록을 보여주시면 도움이 돼요)</span>
               </div>
             </div>
           </div>
@@ -828,7 +876,7 @@
       else if (!ui.recordForm.allergySymptom) ui.recordForm.allergySymptom = '가려움/붉어짐';
       render();
       if (!ui.recordForm.safe) {
-        showToast('⚠ 이상 반응 주의 원료로 기록됩니다');
+        showToast('이상 반응 주의 원료로 기록됩니다');
       }
     });
 
@@ -1228,7 +1276,7 @@
           <div class="pref-metrics">
             <span class="pill pill--white pill--xs">완식률 ${waliPref.finishRate}%</span>
             <span class="pill pill--white pill--xs">바로 먹음 ${waliPref.immediateRate}%</span>
-            <span class="pill ${waliPref.hasWarning ? 'pill--danger' : 'pill--white'} pill--xs">${waliPref.hasWarning ? `⚠ 이상반응 ${waliPref.warningCount}회` : '안심 원료'}</span>
+            <span class="pill ${waliPref.hasWarning ? 'pill--danger' : 'pill--white'} pill--xs" style="display:inline-flex; align-items:center; gap:3px;">${waliPref.hasWarning ? `${WARN_ICON} 이상반응 ${waliPref.warningCount}회` : '안심 원료'}</span>
           </div>
         </div>
 
@@ -1266,7 +1314,7 @@
                 <div class="timeline-item">
                   <span class="pill ${l.safe === false ? 'pill--danger' : (idx === 0 ? 'pill--yellow' : 'pill--cream')} pill--sm">${formatShortMD(l.date)}</span>
                   <div style="flex:1; min-width:0;">
-                    <p class="timeline-item__title">${escapeHtml(s.name)} · ${escapeHtml(l.taste)} ${l.safe === false ? '⚠' : ''}</p>
+                    <p class="timeline-item__title">${escapeHtml(s.name)} · ${escapeHtml(l.taste)} ${l.safe === false ? WARN_ICON : ''}</p>
                     <p class="timeline-item__memo">${escapeHtml(l.memo)}</p>
                   </div>
                   ${l.photo ? `<img class="log-photo-thumb" src="${l.photo}" alt="기록 사진" data-dex-photo="${l.id}" />` : ''}
@@ -1292,7 +1340,7 @@
               <h1 class="display-title dex-detail-name">${escapeHtml(wali.name)}</h1>
               <div class="dex-detail-tags">
                 ${wali.tags.map(t => `<span class="pill pill--white pill--sm">${escapeHtml(t)}</span>`).join('')}
-                ${waliPref.hasWarning ? `<span class="pill pill--danger pill--sm">⚠ 주의 원료</span>` : ''}
+                ${waliPref.hasWarning ? `<span class="pill pill--danger pill--sm" style="display:inline-flex; align-items:center; gap:3px;">${WARN_ICON} 주의 원료</span>` : ''}
               </div>
             </div>
             <span class="dex-detail-num">${wali.num3}</span>
@@ -1403,7 +1451,7 @@
     const gridHtml = filtered.map(s => {
       const pref = Store.getSnackPreference(s.id);
       const badgeHtml = pref.count > 0
-        ? `<span class="pill pill--${pref.badgeTone} pill--xs" style="position:absolute; top:10px; left:10px;">${pref.hasWarning ? '⚠ 주의' : `${pref.scorePct}%`}</span>`
+        ? `<span class="pill pill--${pref.badgeTone} pill--xs" style="position:absolute; top:16px; left:16px; z-index:2; display:inline-flex; align-items:center; gap:3px;">${pref.hasWarning ? `${WARN_ICON} 주의` : `${pref.scorePct}%`}</span>`
         : '';
       return `
         <button type="button" class="snack-catalog-card" data-open-snack="${s.id}">
@@ -1464,7 +1512,7 @@
           <div class="timeline-item">
             <span class="pill ${l.safe === false ? 'pill--danger' : (idx === 0 ? 'pill--yellow' : 'pill--cream')} pill--sm">${formatShortMD(l.date)}</span>
             <div style="flex:1; min-width:0;">
-              <p class="timeline-item__title">${escapeHtml(l.taste)} ${l.safe === false ? '· ⚠ 이상 반응' : ''}</p>
+              <p class="timeline-item__title">${escapeHtml(l.taste)} ${l.safe === false ? `· ${WARN_ICON} 이상 반응` : ''}</p>
               <p class="timeline-item__memo">${escapeHtml(l.memo)}</p>
             </div>
             ${l.photo ? `<img class="log-photo-thumb" src="${l.photo}" alt="기록 사진" data-snack-photo="${l.id}" />` : ''}
@@ -1492,7 +1540,7 @@
           <div class="snack-tags">
             <span class="pill pill--yellow pill--sm">${escapeHtml(snack.ingredient)}</span>
             <span class="pill pill--blue pill--sm">${escapeHtml(snack.texture)}</span>
-            ${pref.hasWarning ? `<span class="pill pill--danger pill--sm">⚠ 주의</span>` : ''}
+            ${pref.hasWarning ? `<span class="pill pill--danger pill--sm" style="display:inline-flex; align-items:center; gap:3px;">${WARN_ICON} 주의</span>` : ''}
           </div>
         </div>
 
@@ -1510,7 +1558,7 @@
           <div class="pref-metrics">
             <span class="pill pill--white pill--xs">완식률 ${pref.finishRate}%</span>
             <span class="pill pill--white pill--xs">바로 먹음 ${pref.immediateRate}%</span>
-            <span class="pill ${pref.hasWarning ? 'pill--danger' : 'pill--white'} pill--xs">${pref.hasWarning ? `⚠ 이상반응 ${pref.warningCount}회` : '안심 기록'}</span>
+            <span class="pill ${pref.hasWarning ? 'pill--danger' : 'pill--white'} pill--xs" style="display:inline-flex; align-items:center; gap:3px;">${pref.hasWarning ? `${WARN_ICON} 이상반응 ${pref.warningCount}회` : '안심 기록'}</span>
           </div>
         </div>
 

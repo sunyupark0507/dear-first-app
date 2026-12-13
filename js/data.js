@@ -294,8 +294,8 @@
   const DEFAULT_LOGS = [];
 
   const DEFAULT_PETS = [
-    { id: 'wali', name: '왈이', breed: '믹스견 · 3살', weight: '6.2kg' },
-    { id: 'dodam', name: '도담이', breed: '진도 믹스 · 2살', weight: '11.4kg' }
+    { id: 'wali', name: '왈이', breed: '믹스견 · 3살', weight: '6.2kg', avatar: '' },
+    { id: 'dodam', name: '도담이', breed: '진도 믹스 · 2살', weight: '11.4kg', avatar: '' }
   ];
 
   function clone(obj) {
@@ -452,12 +452,20 @@
       saveState();
     },
 
-    addPet(name, breed) {
+    addPet(name, breed, avatar) {
       const id = 'pet-' + Date.now();
-      state.pets.push({ id, name, breed: breed || '사랑스러운 반려견', weight: '' });
+      state.pets.push({ id, name, breed: breed || '사랑스러운 반려견', weight: '', avatar: avatar || '' });
       state.activePetId = id;
       saveState();
       return id;
+    },
+
+    updatePetAvatar(petId, avatarDataUrl) {
+      const p = state.pets.find(item => item.id === petId);
+      if (!p) return false;
+      p.avatar = avatarDataUrl || '';
+      saveState();
+      return true;
     },
 
     getWalis() {
