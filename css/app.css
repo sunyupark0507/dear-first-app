@@ -160,6 +160,7 @@ img {
   .circle-btn { width: 42px; height: 42px; font-size: 17px; }
   .circle-btn--38 { width: 44px; height: 44px; font-size: 18px; }
   .hero-wali-card { height: 226px; padding: 20px 20px 18px; }
+  .hero-wali-card__art { right: 2px; bottom: -36px; width: 204px; height: 204px; }
   .hero-wali-card__title { font-size: 18px; }
   .hero-wali-card__sub { font-size: 13px; }
   .hero-peek-log { width: 72px; height: 226px; }
@@ -680,7 +681,7 @@ img {
 
 .hero-wali-card {
   flex: 1;
-  height: 198px;
+  height: 204px;
   background: var(--accent-yellow);
   border-radius: 26px;
   padding: 18px 18px 16px;
@@ -716,8 +717,8 @@ img {
 
 .hero-wali-card__art {
   position: absolute;
-  right: 10px;
-  bottom: -66px;
+  right: 2px;
+  bottom: -42px;
   width: 192px;
   height: 192px;
   object-fit: contain;
@@ -736,7 +737,7 @@ img {
 
 .hero-peek-log {
   width: 62px;
-  height: 198px;
+  height: 204px;
   background: var(--accent-blue);
   border-radius: 26px;
   padding: 18px 10px 16px;
@@ -1087,10 +1088,10 @@ img {
 
 .record-banner__mascot {
   position: absolute;
-  right: 14px;
-  bottom: -8px;
-  width: 96px;
-  height: 90px;
+  right: -10px;
+  top: 2px;
+  width: 176px;
+  height: 176px;
   pointer-events: none;
   z-index: 1;
 }

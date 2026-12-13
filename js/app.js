@@ -744,10 +744,10 @@
     const attitudeOptions = ['냄새 맡고 바로 먹음', '천천히 살펴보기만 함', '냄새만 맡음'];
     const symptomOptions = ['구토/설사', '가려움/붉어짐', '눈물/눈곱', '거부 반응'];
     const symptomGuides = {
-      '구토/설사': '6~12시간 가벼운 절식 후 깨끗한 물을 소량씩 자주 주세요. (사람 약 임의 급여 금지)',
-      '가려움/붉어짐': '긁거나 핥지 못하게 막고, 미지근한 물수건으로 붉은 부위를 부드럽게 닦아주세요.',
-      '눈물/눈곱': '깨끗한 거즈에 생리식염수를 적셔 눈가를 부드럽게 닦고 눈을 비비지 않게 지켜봐 주세요.',
-      '거부 반응': '억지로 먹이지 말고 신선한 물을 준 뒤 24시간 동안 컨디션을 관찰해 주세요.'
+      '구토/설사': '즉시 급여 중단 후 6~12시간 가볍게 절식하고 깨끗한 물을 소량씩 주세요.',
+      '가려움/붉어짐': '즉시 급여 중단 후 미지근한 물수건으로 붉은 부위를 닦아주세요.',
+      '눈물/눈곱': '즉시 급여 중단 후 생리식염수를 적신 거즈로 눈가를 부드럽게 닦아주세요.',
+      '거부 반응': '즉시 급여 중단 후 신선한 물을 주고 24시간 동안 컨디션을 관찰해 주세요.'
     };
     const activeGuide = symptomGuides[f.allergySymptom] || symptomGuides['가려움/붉어짐'];
 
@@ -770,7 +770,7 @@
             <p class="record-banner__sub">${escapeHtml(pet.name)}의 첫 반응을 남겨주세요</p>
           </div>
           <div class="record-banner__mascot">
-            <img src="assets/wali-basic.png" alt="기본 왈이" />
+            <img src="assets/wali-yummy.png?v=35" alt="맛있게 먹는 왈이" />
           </div>
         </div>
 
@@ -808,12 +808,11 @@
 
         <button type="button" class="safety-toggle ${!f.safe ? 'is-warning' : ''}" id="recSafetyToggle">
           <span class="safety-toggle__check">${!f.safe ? '✓' : ''}</span>
-          <span class="safety-toggle__text">먹은 뒤 이상 반응이 있었어요 (선택)</span>
+          <span class="safety-toggle__text">먹은 뒤 이상 반응이 있었어요</span>
         </button>
 
         ${!f.safe ? `
           <div class="allergy-warning-box">
-            <p class="allergy-warning-box__msg">${WARN_ICON}<span>어떤 이상 반응이 있었나요? (도감과 간식 상세에 빨간 경고로 표시돼요)</span></p>
             <div class="allergy-chips">
               ${symptomOptions.map(sym => `
                 <button type="button" class="allergy-chip ${f.allergySymptom === sym ? 'is-selected' : ''}" data-symptom="${sym}">${sym}</button>
@@ -822,29 +821,25 @@
             <div class="first-aid-card">
               <p class="first-aid-card__title">${MED_CROSS_ICON}<span>이상반응 대처 가이드</span></p>
               <ul class="first-aid-list">
-                <li><strong>즉시 급여 중단</strong>: 남은 간식을 바로 치우고 해당 원료 급여를 멈춰주세요.</li>
-                <li><strong>집에서 할 수 있는 대처</strong>: ${escapeHtml(activeGuide)}</li>
+                <li>${escapeHtml(activeGuide)}</li>
               </ul>
               <div class="first-aid-vet">
-                ${VET_ICON}
-                <span>얼굴·입술 부종, 호흡 곤란, 반복 구토·혈변이 보이거나 증상이 가라앉지 않으면 <strong>즉시 가까운 동물병원에 방문</strong>해 주세요. (진료 시 이 기록을 보여주시면 도움이 돼요)</span>
+                ${MED_CROSS_ICON}
+                <span>부종·호흡 곤란·증상 지속 시 즉시 동물병원에 방문해 주세요.</span>
               </div>
             </div>
           </div>
         ` : ''}
 
-        <div class="form-field">
-          <p class="form-field__label">4. 사진 &amp; 한 줄 메모 (선택)</p>
-          <div class="photo-memo-row">
-            <label class="photo-add-box" for="recPhotoInput" style="cursor:pointer;">
-              ${f.photo
-                ? `<img class="photo-preview" src="${f.photo}" alt="첨부 사진" />`
-                : `<span class="circle-btn circle-btn--30 circle-btn--white">${PLUS_ICON}</span><span class="photo-add-box__label">사진 추가</span>`
-              }
-              <input type="file" id="recPhotoInput" accept="image/*" hidden />
-            </label>
-            <textarea class="memo-textarea" id="recMemoInput" placeholder="길쭉한 코로 3초 킁킁 맡더니 꼬리를 흔들며 첫 한 입을 맛있게 먹었어요.">${escapeHtml(f.memo)}</textarea>
-          </div>
+        <div class="photo-memo-row">
+          <label class="photo-add-box" for="recPhotoInput" style="cursor:pointer;">
+            ${f.photo
+              ? `<img class="photo-preview" src="${f.photo}" alt="첨부 사진" />`
+              : `<span class="circle-btn circle-btn--30 circle-btn--white">${PLUS_ICON}</span><span class="photo-add-box__label">사진 추가</span>`
+            }
+            <input type="file" id="recPhotoInput" accept="image/*" hidden />
+          </label>
+          <textarea class="memo-textarea" id="recMemoInput" placeholder="한 줄 메모를 남겨주세요 (선택)">${escapeHtml(f.memo)}</textarea>
         </div>
 
         <button type="button" class="primary-cta" id="recSaveBtn">${formatMonthDay(f.date)} 기록 저장하기</button>
