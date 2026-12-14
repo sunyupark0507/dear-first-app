@@ -31,6 +31,7 @@
     history: [],
     transition: 'none',    // none | push | pop | modal | tab
     calSlideDir: '',       // '' | next | prev
+    calView: 'calendar',   // 'calendar' | 'archive'
     calYear: TODAY_OBJ.getFullYear(),
     calMonth: TODAY_OBJ.getMonth() + 1, // 1-12
     selectedDate: TODAY_STR,
@@ -699,9 +700,233 @@
   }
 
   // --------------------------------------------------------------------------
-  // 02 MONTHLY CALENDAR SCREEN
+  // 02-B TASTE ARCHIVE (취향 리포트) BUILDER
+  // --------------------------------------------------------------------------
+  function renderTasteArchiveHtml() {
+    const pet = Store.getActivePet();
+    const walis = Store.getWalis();
+    const allLogs = Store.getLogs();
+
+    const ranked = walis
+      .map(w => ({
+        wali: w,
+        pref: Store.getWaliPreference(w.id),
+        logs: Store.getLogsByWali(w.id)
+      }))
+      .sort((a, b) => {
+        if (b.pref.count === 0 && a.pref.count > 0) return -1;
+        if (a.pref.count === 0 && b.pref.count > 0) return 1;
+        return b.pref.scorePct - a.pref.scorePct || b.pref.count - a.pref.count;
+      });
+
+    const tested = ranked.filter(item => item.pref.count > 0);
+    const topItem = tested[0] || ranked[0];
+    const collectedCount = Store.getCollectedCount();
+    const finishCount = allLogs.filter(l => l.taste === '다 먹었어요').length;
+    const avgFinishRate = allLogs.length ? Math.round((finishCount / allLogs.length) * 100) : 0;
+
+    const topTextureShort = (topItem.wali.texture || '바삭').split('·')[0];
+    const personaHeadline = tested.length
+      ? `${topItem.wali.texture} ${topItem.wali.ingredient} 러버`
+      : `첫 한 입을 기다리는 ${pet.name}`;
+    const personaSub = tested.length
+      ? `${pet.name}는 ${topTextureShort} 식감의 ${topItem.wali.ingredient} 간식을 가장 좋아해요!`
+      : `간식을 기록하면 ${pet.name}만의 취향 리포트가 자동으로 완성돼요.`;
+
+    // Ranking rows
+    const rankingHtml = ranked.map((item, idx) => {
+      const { wali, pref } = item;
+      const barColor = pref.hasWarning
+        ? 'danger'
+        : pref.scorePct >= 85
+          ? 'yellow'
+          : pref.count > 0
+            ? 'blue'
+            : 'muted';
+      const scoreText = pref.count > 0 ? `${pref.scorePct}%` : '미경험';
+      const fillWidth = pref.count > 0 ? Math.max(12, pref.scorePct) : 0;
+
+      return `
+        <button type="button" class="archive-rank-row" data-archive-wali="${wali.id}">
+          <span class="archive-rank-row__num ${idx === 0 && pref.count > 0 ? 'is-top' : ''}">${idx + 1}</span>
+          <span class="archive-rank-row__avatar">
+            <img src="${wali.image}" alt="${escapeHtml(wali.name)}" />
+          </span>
+          <div class="archive-rank-row__body">
+            <div class="archive-rank-row__top">
+              <span class="archive-rank-row__name">${escapeHtml(wali.ingredient)} <small>${escapeHtml(wali.name)}</small></span>
+              <span class="archive-rank-row__score">${scoreText}</span>
+            </div>
+            <div class="archive-bar-track">
+              <span class="archive-bar-fill archive-bar-fill--${barColor}" style="width:${fillWidth}%;"></span>
+            </div>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    // Texture balance
+    const textureBuckets = {
+      '바삭 식감': { label: '바삭 · 오독', count: 0, scoreSum: 0, tone: 'yellow' },
+      '쫄깃 식감': { label: '쫄깃 · 저키', count: 0, scoreSum: 0, tone: 'blue' },
+      '말랑 식감': { label: '말랑 · 촉촉', count: 0, scoreSum: 0, tone: 'cream' }
+    };
+    allLogs.forEach(log => {
+      const sn = Store.getSnack(log.snackId);
+      const tex = (sn && sn.texture) || '';
+      const score = log.taste === '다 먹었어요' ? 100 : log.taste === '조금 남겼어요' ? 60 : 20;
+      if (tex.includes('바삭') || tex.includes('오독') || tex.includes('동결')) {
+        textureBuckets['바삭 식감'].count += 1;
+        textureBuckets['바삭 식감'].scoreSum += score;
+      } else if (tex.includes('말랑') || tex.includes('촉촉') || tex.includes('부드')) {
+        textureBuckets['말랑 식감'].count += 1;
+        textureBuckets['말랑 식감'].scoreSum += score;
+      } else {
+        textureBuckets['쫄깃 식감'].count += 1;
+        textureBuckets['쫄깃 식감'].scoreSum += score;
+      }
+    });
+    const totalTexLogs = Object.values(textureBuckets).reduce((s, b) => s + b.count, 0) || 1;
+    const textureHtml = Object.values(textureBuckets).map(b => {
+      const pct = Math.round((b.count / totalTexLogs) * 100);
+      return `
+        <div class="archive-tex-row">
+          <div class="archive-tex-row__head">
+            <span class="archive-tex-row__label">${b.label}</span>
+            <span class="archive-tex-row__val">${b.count}회 · ${pct}%</span>
+          </div>
+          <div class="archive-bar-track">
+            <span class="archive-bar-fill archive-bar-fill--${b.tone}" style="width:${b.count ? Math.max(10, pct) : 0}%;"></span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Safe vs Warning ingredients
+    const safeItems = tested.filter(item => !item.pref.hasWarning);
+    const warnItems = tested.filter(item => item.pref.hasWarning);
+
+    const safeChipsHtml = safeItems.length
+      ? safeItems.map(item => `<button type="button" class="archive-chip archive-chip--safe" data-archive-wali="${item.wali.id}">✓ ${escapeHtml(item.wali.ingredient)}</button>`).join('')
+      : `<span class="archive-empty-note">기록된 안심 원료가 아직 없어요</span>`;
+
+    const warnChipsHtml = warnItems.length
+      ? warnItems.map(item => `<button type="button" class="archive-chip archive-chip--warn" data-archive-wali="${item.wali.id}">! ${escapeHtml(item.wali.ingredient)}</button>`).join('')
+      : `<span class="archive-empty-note">아직 이상 반응이 기록된 원료가 없어요</span>`;
+
+    // First-bite timeline (earliest log per ingredient, sorted newest first)
+    const firstBites = [];
+    tested.forEach(item => {
+      const earliest = [...item.logs].sort((a, b) => a.date.localeCompare(b.date))[0];
+      if (earliest) {
+        firstBites.push({ wali: item.wali, log: earliest, snack: Store.getSnack(earliest.snackId) });
+      }
+    });
+    firstBites.sort((a, b) => b.log.date.localeCompare(a.log.date));
+
+    const timelineHtml = firstBites.length
+      ? firstBites.slice(0, 5).map(({ wali, log, snack }) => `
+          <button type="button" class="archive-timeline-row" data-log-snack="${snack.id}">
+            <span class="archive-timeline-row__date">${formatShortMD(log.date)}</span>
+            <span class="archive-timeline-row__dot"></span>
+            <span class="archive-timeline-row__avatar">
+              <img src="${wali.image}" alt="${escapeHtml(wali.name)}" />
+            </span>
+            <div class="archive-timeline-row__info">
+              <p class="archive-timeline-row__title">${escapeHtml(wali.name)} 첫 발견</p>
+              <p class="archive-timeline-row__sub">${escapeHtml(snack.name)} · ${escapeHtml(log.taste)}</p>
+            </div>
+          </button>
+        `).join('')
+      : `<p class="archive-empty-note">첫 한 입을 기록하면 타임라인이 채워져요.</p>`;
+
+    return `
+      <div class="archive-view">
+        <!-- 01 / Persona Summary Hero -->
+        <section class="archive-hero-card">
+          <div class="archive-hero-card__top">
+            <div class="archive-hero-card__copy">
+              <span class="pill pill--white pill--xs">BITE ARCHIVE · 취향 리포트</span>
+              <h2 class="archive-hero-card__title">${escapeHtml(personaHeadline)}</h2>
+              <p class="archive-hero-card__sub">${escapeHtml(personaSub)}</p>
+            </div>
+            <div class="archive-hero-card__art">
+              <img src="${topItem.wali.image}" alt="${escapeHtml(topItem.wali.name)}" />
+            </div>
+          </div>
+          <div class="archive-kpi-row">
+            <div class="archive-kpi">
+              <span class="archive-kpi__label">누적 기록</span>
+              <strong class="archive-kpi__val">${allLogs.length}회</strong>
+            </div>
+            <div class="archive-kpi">
+              <span class="archive-kpi__label">발견 원료</span>
+              <strong class="archive-kpi__val">${collectedCount} / ${walis.length}종</strong>
+            </div>
+            <div class="archive-kpi">
+              <span class="archive-kpi__label">평균 완식률</span>
+              <strong class="archive-kpi__val">${avgFinishRate}%</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 / Ingredient Preference Ranking -->
+        <section class="archive-card">
+          <div class="archive-card__head">
+            <h3 class="archive-card__title">원료별 선호도 랭킹</h3>
+            <span class="archive-card__meta">누적 기호도 기준</span>
+          </div>
+          <div class="archive-rank-list">
+            ${rankingHtml}
+          </div>
+        </section>
+
+        <!-- 03 / Texture Preference Balance -->
+        <section class="archive-card">
+          <div class="archive-card__head">
+            <h3 class="archive-card__title">식감 선호도 밸런스</h3>
+            <span class="archive-card__meta">급여 기록 비율</span>
+          </div>
+          <div class="archive-tex-list">
+            ${textureHtml}
+          </div>
+        </section>
+
+        <!-- 04 / Safe vs Warning Ingredients -->
+        <section class="archive-card">
+          <div class="archive-card__head">
+            <h3 class="archive-card__title">안심 · 주의 원료 보드</h3>
+            <span class="archive-card__meta">이상 반응 체크</span>
+          </div>
+          <div class="archive-board-group">
+            <p class="archive-board-group__label">안심 원료 (${safeItems.length})</p>
+            <div class="archive-chip-wrap">${safeChipsHtml}</div>
+          </div>
+          <div class="archive-board-group">
+            <p class="archive-board-group__label">주의 원료 (${warnItems.length})</p>
+            <div class="archive-chip-wrap">${warnChipsHtml}</div>
+          </div>
+        </section>
+
+        <!-- 05 / First-Bite Archive Timeline -->
+        <section class="archive-card">
+          <div class="archive-card__head">
+            <h3 class="archive-card__title">첫 입 아카이브 타임라인</h3>
+            <span class="archive-card__meta">최신 발견순</span>
+          </div>
+          <div class="archive-timeline">
+            ${timelineHtml}
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  // --------------------------------------------------------------------------
+  // 02 MONTHLY CALENDAR SCREEN (with 캘린더 | 취향 리포트 Toggle)
   // --------------------------------------------------------------------------
   function renderCalendar() {
+    const isArchive = ui.calView === 'archive';
     const year = ui.calYear;
     const month = ui.calMonth;
     const selDateObj = parseDate(ui.selectedDate);
@@ -756,71 +981,105 @@
 
     const selLabel = formatMonthDay(ui.selectedDate);
 
+    const calendarBodyHtml = `
+      <div class="cal-summary">
+        <div class="cal-big-date">
+          <span class="cal-big-date__day">${selDateObj.getDate()}</span>
+          <div class="cal-big-date__meta">
+            <span class="cal-big-date__month">${MONTH_NAMES[selDateObj.getMonth()]}</span>
+            <span class="cal-big-date__year">${selDateObj.getFullYear()} · ${DOW_FULL_KR[selDateObj.getDay()]}</span>
+          </div>
+        </div>
+        <span class="pill pill--yellow">이번 달 ${monthLogs.length}회 기록</span>
+      </div>
+
+      <div class="cal-card">
+        <div class="cal-card__head">
+          <div class="cal-card__month-wrap">
+            <span class="cal-card__month-num">${month}</span>
+            <span class="cal-card__month-title">${year}년 ${month}월</span>
+          </div>
+          <div class="cal-card__nav">
+            <button type="button" class="circle-btn circle-btn--32 circle-btn--white" id="calPrevMonth">&lt;</button>
+            <button type="button" class="circle-btn circle-btn--32 circle-btn--white" id="calNextMonth">&gt;</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <span class="cal-weekday">월</span>
+          <span class="cal-weekday">화</span>
+          <span class="cal-weekday">수</span>
+          <span class="cal-weekday">목</span>
+          <span class="cal-weekday">금</span>
+          <span class="cal-weekday">토</span>
+          <span class="cal-weekday">일</span>
+        </div>
+
+        <div class="cal-grid ${ui.calSlideDir === 'next' ? 'is-slide-next' : ui.calSlideDir === 'prev' ? 'is-slide-prev' : ''}" id="calGrid">${cellsHtml}</div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-header__title">${selLabel} 기록</h2>
+        <button type="button" class="section-header__link" id="calHeaderAddBtn">날짜를 눌러 상세 입력 ${ARROW_R_SM}</button>
+      </div>
+
+      <div class="log-row-list">
+        ${dayLogsHtml}
+        <button type="button" class="log-row-card" id="calAddNewLogBtn">
+          <span class="circle-btn circle-btn--38 circle-btn--white">${PLUS_ICON}</span>
+          <div class="log-row-card__info">
+            <p class="log-row-card__title">${selLabel} 새 간식 기록하기</p>
+            <p class="log-row-card__sub">간식 · 기호도 · 접근 태도 · 메모 입력</p>
+          </div>
+          <span class="circle-btn circle-btn--34 circle-btn--white">${ARROW_R_SM}</span>
+        </button>
+      </div>
+    `;
+
     screenRoot.innerHTML = `
       <div class="screen-body">
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--38 circle-btn--cream" id="calBackBtn">${ARROW_L}</button>
-          <h1 class="top-bar__title">한 입 캘린더</h1>
+          <h1 class="top-bar__title">${isArchive ? '취향 아카이브' : '한 입 캘린더'}</h1>
           <button type="button" class="circle-btn circle-btn--38 circle-btn--yellow" id="calAddTopBtn">${PLUS_ICON}</button>
         </div>
 
-        <div class="cal-summary">
-          <div class="cal-big-date">
-            <span class="cal-big-date__day">${selDateObj.getDate()}</span>
-            <div class="cal-big-date__meta">
-              <span class="cal-big-date__month">${MONTH_NAMES[selDateObj.getMonth()]}</span>
-              <span class="cal-big-date__year">${selDateObj.getFullYear()} · ${DOW_FULL_KR[selDateObj.getDay()]}</span>
-            </div>
-          </div>
-          <span class="pill pill--yellow">이번 달 ${monthLogs.length}회 기록</span>
+        <div class="cal-seg" role="tablist" aria-label="캘린더 및 취향 리포트 전환">
+          <button type="button" class="cal-seg__btn ${!isArchive ? 'is-active' : ''}" data-cal-view="calendar" role="tab" aria-selected="${!isArchive}">캘린더</button>
+          <button type="button" class="cal-seg__btn ${isArchive ? 'is-active' : ''}" data-cal-view="archive" role="tab" aria-selected="${isArchive}">취향 리포트</button>
         </div>
 
-        <div class="cal-card">
-          <div class="cal-card__head">
-            <div class="cal-card__month-wrap">
-              <span class="cal-card__month-num">${month}</span>
-              <span class="cal-card__month-title">${year}년 ${month}월</span>
-            </div>
-            <div class="cal-card__nav">
-              <button type="button" class="circle-btn circle-btn--32 circle-btn--white" id="calPrevMonth">&lt;</button>
-              <button type="button" class="circle-btn circle-btn--32 circle-btn--white" id="calNextMonth">&gt;</button>
-            </div>
-          </div>
-
-          <div class="cal-weekdays">
-            <span class="cal-weekday">월</span>
-            <span class="cal-weekday">화</span>
-            <span class="cal-weekday">수</span>
-            <span class="cal-weekday">목</span>
-            <span class="cal-weekday">금</span>
-            <span class="cal-weekday">토</span>
-            <span class="cal-weekday">일</span>
-          </div>
-
-          <div class="cal-grid ${ui.calSlideDir === 'next' ? 'is-slide-next' : ui.calSlideDir === 'prev' ? 'is-slide-prev' : ''}" id="calGrid">${cellsHtml}</div>
-        </div>
-
-        <div class="section-header">
-          <h2 class="section-header__title">${selLabel} 기록</h2>
-          <button type="button" class="section-header__link" id="calHeaderAddBtn">날짜를 눌러 상세 입력 ${ARROW_R_SM}</button>
-        </div>
-
-        <div class="log-row-list">
-          ${dayLogsHtml}
-          <button type="button" class="log-row-card" id="calAddNewLogBtn">
-            <span class="circle-btn circle-btn--38 circle-btn--white">${PLUS_ICON}</span>
-            <div class="log-row-card__info">
-              <p class="log-row-card__title">${selLabel} 새 간식 기록하기</p>
-              <p class="log-row-card__sub">간식 · 기호도 · 접근 태도 · 메모 입력</p>
-            </div>
-            <span class="circle-btn circle-btn--34 circle-btn--white">${ARROW_R_SM}</span>
-          </button>
-        </div>
+        ${isArchive ? renderTasteArchiveHtml() : calendarBodyHtml}
       </div>
     `;
 
     document.getElementById('calBackBtn').addEventListener('click', () => navigate('home', { replace: true }));
     document.getElementById('calAddTopBtn').addEventListener('click', () => navigate('record', { date: ui.selectedDate }));
+
+    screenRoot.querySelectorAll('[data-cal-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextView = btn.dataset.calView;
+        if (ui.calView === nextView) return;
+        ui.calView = nextView;
+        ui.calSlideDir = '';
+        render();
+      });
+    });
+
+    if (isArchive) {
+      screenRoot.querySelectorAll('[data-archive-wali]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          navigate('dex-detail', { waliId: btn.dataset.archiveWali, dexDetailTab: 'stats' });
+        });
+      });
+      screenRoot.querySelectorAll('[data-log-snack]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          navigate('snack-detail', { snackId: btn.dataset.logSnack, snackFromTab: false });
+        });
+      });
+      return;
+    }
+
     document.getElementById('calHeaderAddBtn').addEventListener('click', () => navigate('record', { date: ui.selectedDate }));
     document.getElementById('calAddNewLogBtn').addEventListener('click', () => navigate('record', { date: ui.selectedDate }));
 
