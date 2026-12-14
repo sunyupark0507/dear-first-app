@@ -61,6 +61,8 @@ html, body {
   color: var(--ink);
   background: #f2f1ed;
   overflow: hidden;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -853,6 +855,10 @@ img {
   font-weight: 700;
   color: var(--ink);
   margin: 0 0 2px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+  text-wrap: balance;
 }
 
 .bento-card__desc {
@@ -1903,6 +1909,7 @@ img {
   margin: 0;
   line-height: 1.3;
   word-break: keep-all;
+  text-wrap: balance;
 }
 
 .snack-catalog-card__meta {
@@ -2896,7 +2903,7 @@ img {
   .home-greeting { font-size: 29px; }
   .section-header__title { font-size: 18.5px; }
   .form-field__label { font-size: 16px; }
-  .bento-card__name { font-size: 16.5px; }
+  .bento-card__name { font-size: 14.5px; }
   .log-row-card__title { font-size: 15.5px; }
   .log-row-card__sub { font-size: 13px; }
   .timeline-item__title { font-size: 14.5px; }
