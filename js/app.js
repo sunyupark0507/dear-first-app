@@ -725,9 +725,10 @@
     const finishCount = allLogs.filter(l => l.taste === '다 먹었어요').length;
     const avgFinishRate = allLogs.length ? Math.round((finishCount / allLogs.length) * 100) : 0;
 
-    const topTextureShort = (topItem.wali.texture || '바삭').split('·')[0];
+    const topTexture = (topItem.wali.tags && topItem.wali.tags[1]) || '바삭·쫄깃';
+    const topTextureShort = topTexture.split('·')[0];
     const personaHeadline = tested.length
-      ? `${topItem.wali.texture} ${topItem.wali.ingredient} 러버`
+      ? `${topTexture} ${topItem.wali.ingredient} 러버`
       : `첫 한 입을 기다리는 ${pet.name}`;
     const personaSub = tested.length
       ? `${pet.name}는 ${topTextureShort} 식감의 ${topItem.wali.ingredient} 간식을 가장 좋아해요!`
