@@ -356,8 +356,8 @@
       ? latestLogWali
       : walis.find(w => w.collected);
     const heroPillText = newestWali ? `${newestWali.name} 수집!` : 'QR 찍고 첫 변신!';
-    const recentBadgeText = latestLog
-      ? `${formatShortMD(latestLog.date)} ${latestLog.safe === false ? `${WARN_ICON} 주의` : (latestLog.taste === '다 먹었어요' ? '완식' : '기록')}`
+    const recentBadgeHtml = latestLog
+      ? `${escapeHtml(formatShortMD(latestLog.date))} ${latestLog.safe === false ? `${WARN_ICON} 주의` : (latestLog.taste === '다 먹었어요' ? '완식' : '기록')}`
       : '첫 도전';
     const recentDescText = latestLog
       ? `${latestLogWali ? `${latestLogWali.name} · ` : ''}${latestLog.memo}`
@@ -416,7 +416,7 @@
           <div class="bento-grid">
             <button type="button" class="bento-card bento-card--cream" id="homeRecentSnack">
               <div class="bento-card__top">
-                <span class="pill pill--white pill--xs">${escapeHtml(recentBadgeText)}</span>
+                <span class="pill ${latestLog && latestLog.safe === false ? 'pill--danger' : 'pill--white'} pill--xs" style="display:inline-flex; align-items:center; gap:3px;">${recentBadgeHtml}</span>
                 <div class="bento-thumb">
                   <img src="${latestSnack.image}" alt="${escapeHtml(latestSnack.name)}" />
                 </div>
