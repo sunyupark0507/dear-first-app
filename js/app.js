@@ -129,6 +129,19 @@
     `;
   }
 
+  function renderHomeIconBtn(variant = 'cream') {
+    const cls = variant === 'white'
+      ? 'circle-btn circle-btn--white'
+      : variant === 'cream-38'
+        ? 'circle-btn circle-btn--38 circle-btn--cream'
+        : 'circle-btn circle-btn--cream';
+    return `
+      <button type="button" class="${cls} home-icon-btn" data-go-home aria-label="홈으로" title="홈으로">
+        <img src="assets/tab-home-active.svg" alt="홈" width="18" height="18" />
+      </button>
+    `;
+  }
+
   function compressImageFile(file, maxDim = 540, quality = 0.78) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -307,6 +320,13 @@
 
   document.getElementById('dockCameraBtn').addEventListener('click', () => {
     navigate('qr');
+  });
+
+  screenRoot.addEventListener('click', e => {
+    if (e.target.closest('[data-go-home]')) {
+      ui.history = [];
+      navigate('home', { snackFromTab: false, replace: true });
+    }
   });
 
   // --------------------------------------------------------------------------
@@ -869,7 +889,10 @@
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--38 circle-btn--cream" id="recBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">오늘의 기록</h1>
-          <button type="button" class="circle-btn circle-btn--38 circle-btn--yellow" id="recQrQuickBtn" title="QR로 간식 찾기">${PLUS_ICON}</button>
+          <div class="top-actions">
+            ${renderHomeIconBtn('cream-38')}
+            <button type="button" class="circle-btn circle-btn--38 circle-btn--yellow" id="recQrQuickBtn" title="QR로 간식 찾기">${PLUS_ICON}</button>
+          </div>
         </div>
 
         <div class="record-banner">
@@ -1438,9 +1461,12 @@
         <div class="dex-detail-hero">
           <div class="top-bar">
             <button type="button" class="circle-btn circle-btn--white" id="dexDetBack">${ARROW_L}</button>
-            <button type="button" class="circle-btn circle-btn--white circle-btn--heart ${wali.liked ? 'is-liked' : 'is-unliked'}" id="dexDetLike" aria-label="좋아요">
-              <img src="assets/icon-heart.png" alt="" />
-            </button>
+            <div class="top-actions">
+              ${renderHomeIconBtn('white')}
+              <button type="button" class="circle-btn circle-btn--white circle-btn--heart ${wali.liked ? 'is-liked' : 'is-unliked'}" id="dexDetLike" aria-label="좋아요">
+                <img src="assets/icon-heart.png" alt="" />
+              </button>
+            </div>
           </div>
 
           <div class="dex-detail-title-row">
@@ -1634,7 +1660,10 @@
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--cream" id="snackBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">간식 상세</h1>
-          ${renderCartIconBtn('snackCartTopBtn')}
+          <div class="top-actions">
+            ${renderHomeIconBtn('cream')}
+            ${renderCartIconBtn('snackCartTopBtn')}
+          </div>
         </div>
 
         <div class="snack-hero-card">
@@ -1790,7 +1819,7 @@
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--cream" id="qrBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">제품 QR 스캔</h1>
-          <span style="width:36px;"></span>
+          ${renderHomeIconBtn('cream')}
         </div>
 
         <div class="qr-center-stage">
@@ -2098,7 +2127,10 @@
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--cream" id="cartBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">장바구니</h1>
-          <span class="pill pill--yellow pill--sm">${cart.length}개</span>
+          <div class="top-actions">
+            <span class="pill pill--yellow pill--sm">${cart.length}개</span>
+            ${renderHomeIconBtn('cream')}
+          </div>
         </div>
 
         ${cart.length > 0 ? `
@@ -2206,7 +2238,10 @@
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--cream" id="chkBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">주문 / 결제</h1>
-          <span class="pill pill--cream pill--sm">${totals.selectedCount}건</span>
+          <div class="top-actions">
+            <span class="pill pill--cream pill--sm">${totals.selectedCount}건</span>
+            ${renderHomeIconBtn('cream')}
+          </div>
         </div>
 
         <div class="delivery-card">
