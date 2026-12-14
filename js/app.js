@@ -2482,7 +2482,7 @@
   // Init
   render();
 
-  // App Splash Loading Screen (loops until page finishes loading, then dismisses immediately)
+  // App Splash Loading Screen (plays video once to completion, then reveals app)
   (function initAppSplash() {
     const splash = document.getElementById('appSplash');
     if (!splash) return;
@@ -2493,6 +2493,7 @@
       return;
     }
 
+    const video = document.getElementById('appSplashVideo');
     let dismissed = false;
 
     const dismiss = () => {
@@ -2504,14 +2505,26 @@
 
     splash.addEventListener('click', dismiss);
 
-    if (document.readyState === 'complete') {
+    if (!video) {
       dismiss();
-    } else {
-      window.addEventListener('load', dismiss, { once: true });
+      return;
     }
 
-    // Safety fallback in case an external resource stalls indefinitely
-    setTimeout(dismiss, 10000);
+    if (video.ended) {
+      dismiss();
+      return;
+    }
+
+    video.addEventListener('ended', dismiss, { once: true });
+    video.addEventListener('error', dismiss, { once: true });
+
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => dismiss());
+    }
+
+    // Safety fallback in case video stalls indefinitely
+    setTimeout(dismiss, 8000);
   })();
 
   // Support deep-link QR scan from native phone camera (e.g. ?qr=DF-BF501)
