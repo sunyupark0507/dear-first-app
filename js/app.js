@@ -113,6 +113,7 @@
   const VET_ICON = `<svg class="icon-svg icon-svg--vet" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" fill="#D32F2F"/><rect x="6.75" y="4" width="2.5" height="8" rx="0.8" fill="#FFFFFF"/><rect x="4" y="6.75" width="8" height="2.5" rx="0.8" fill="#FFFFFF"/></svg>`;
   const PET_ICON = `<svg class="icon-svg icon-svg--pet" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="7.5" cy="8.5" r="2.1" fill="#1F2A44"/><circle cx="16.5" cy="8.5" r="2.1" fill="#1F2A44"/><circle cx="10.5" cy="6" r="2" fill="#1F2A44"/><circle cx="13.5" cy="6" r="2" fill="#1F2A44"/><path d="M12 10.5C9.2 10.5 7 12.8 7 15.2C7 17.2 8.5 18.5 10.4 18.5C11.1 18.5 11.6 18.2 12 18.2C12.4 18.2 12.9 18.5 13.6 18.5C15.5 18.5 17 17.2 17 15.2C17 12.8 14.8 10.5 12 10.5Z" fill="#1F2A44"/></svg>`;
   const CAMERA_SM_ICON = `<svg class="icon-svg" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.2 5.2C2.2 4.3 2.9 3.6 3.8 3.6H5.1L5.9 2.4C6.1 2.1 6.5 1.9 6.9 1.9H9.1C9.5 1.9 9.9 2.1 10.1 2.4L10.9 3.6H12.2C13.1 3.6 13.8 4.3 13.8 5.2V11.8C13.8 12.7 13.1 13.4 12.2 13.4H3.8C2.9 13.4 2.2 12.7 2.2 11.8V5.2Z" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8.4" r="2.2" stroke="currentColor" stroke-width="1.4"/></svg>`;
+  const EDIT_SM_ICON = `<svg class="icon-svg" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M11.2 2.4L13.6 4.8L5.6 12.8L2.6 13.4L3.2 10.4L11.2 2.4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 
   function formatWon(num) {
     return `${Number(num || 0).toLocaleString('ko-KR')}원`;
@@ -471,7 +472,9 @@
   function openPetSheet() {
     const state = Store.getState();
     const active = Store.getActivePet();
-    const listHtml = state.pets.map(p => `
+    const listHtml = state.pets.map(p => {
+      const subText = [p.breed, p.weight].filter(Boolean).join(' · ');
+      return `
       <div class="pet-profile-row ${p.id === active.id ? 'is-active' : ''}">
         <label class="pet-avatar-btn" for="petPhotoInput_${p.id}" title="프로필 사진 변경">
           ${p.avatar
@@ -485,24 +488,29 @@
           <button type="button" class="pet-profile-row__main" data-pick-pet="${p.id}">
             <div class="log-row-card__info">
               <p class="log-row-card__title">${escapeHtml(p.name)}</p>
-              <p class="log-row-card__sub">${escapeHtml(p.breed)}</p>
+              <p class="log-row-card__sub">${escapeHtml(subText)}</p>
             </div>
             ${p.id === active.id ? '<span class="pill pill--white pill--xs">선택됨</span>' : ''}
           </button>
           <div class="pet-photo-actions">
+            <button type="button" class="pet-photo-change-btn" data-edit-pet="${p.id}">
+              ${EDIT_SM_ICON}
+              <span>프로필 수정</span>
+            </button>
             <label class="pet-photo-change-btn" for="petPhotoInput_${p.id}">
               ${CAMERA_SM_ICON}
-              <span>${p.avatar ? '사진 변경' : '프로필 사진 등록'}</span>
+              <span>${p.avatar ? '사진 변경' : '사진 등록'}</span>
             </label>
             ${p.avatar ? `<button type="button" class="pet-photo-reset-btn" data-reset-pet-photo="${p.id}">기본으로</button>` : ''}
           </div>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
 
     openSheet(`
       <h3 class="sheet-title">반려견 프로필 관리</h3>
-      <p class="sheet-sub">프로필 사진을 등록·변경하거나 기록할 반려견을 선택하세요.</p>
+      <p class="sheet-sub">프로필 정보를 수정하거나 기록할 반려견을 선택하세요.</p>
       <div class="sheet-list">${listHtml}</div>
       <div style="margin-top:14px; display:flex; gap:8px;">
         <input type="text" class="qr-code-input" id="newPetNameInput" placeholder="새 반려견 이름 입력 (예: 두부)" style="background:var(--bg-cream);" />
@@ -516,6 +524,11 @@
           closeSheet();
           render();
           showToast(`${Store.getActivePet().name}의 공간으로 전환했어요!`);
+        });
+      });
+      container.querySelectorAll('[data-edit-pet]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openPetEditSheet(btn.dataset.editPet);
         });
       });
       container.querySelectorAll('[data-pet-photo-input]').forEach(input => {
@@ -553,6 +566,106 @@
       container.querySelector('#resetDemoBtn').addEventListener('click', () => {
         Store.resetDemo();
       });
+    });
+  }
+
+  function openPetEditSheet(petId) {
+    const pet = Store.getState().pets.find(p => p.id === petId);
+    if (!pet) return openPetSheet();
+
+    openSheet(`
+      <h3 class="sheet-title">반려견 프로필 수정</h3>
+      <p class="sheet-sub">이름, 견종·나이, 몸무게와 프로필 사진을 수정할 수 있어요.</p>
+      <div class="pet-edit-avatar-row">
+        <label class="pet-avatar-btn" for="editPetPhotoInput" title="프로필 사진 변경">
+          ${pet.avatar
+            ? `<img class="pet-avatar-btn__img" src="${pet.avatar}" alt="${escapeHtml(pet.name)}" />`
+            : PET_ICON
+          }
+          <span class="pet-avatar-btn__badge">${CAMERA_SM_ICON}</span>
+          <input type="file" id="editPetPhotoInput" accept="image/*" hidden />
+        </label>
+        <div class="pet-photo-actions" style="margin-top:0;">
+          <label class="pet-photo-change-btn" for="editPetPhotoInput">
+            ${CAMERA_SM_ICON}
+            <span>${pet.avatar ? '사진 변경' : '사진 등록'}</span>
+          </label>
+          ${pet.avatar ? `<button type="button" class="pet-photo-reset-btn" id="editPetPhotoResetBtn">기본으로</button>` : ''}
+        </div>
+      </div>
+      <div class="pet-edit-fields">
+        <label class="pet-edit-field">
+          <span class="pet-edit-label">이름</span>
+          <input type="text" class="qr-code-input" id="editPetName" value="${escapeHtml(pet.name)}" placeholder="예: 도담이" style="background:var(--bg-cream);" />
+        </label>
+        <label class="pet-edit-field">
+          <span class="pet-edit-label">견종 · 나이</span>
+          <input type="text" class="qr-code-input" id="editPetBreed" value="${escapeHtml(pet.breed || '')}" placeholder="예: 진도 믹스 · 5살" style="background:var(--bg-cream);" />
+        </label>
+        <label class="pet-edit-field">
+          <span class="pet-edit-label">몸무게 (선택)</span>
+          <input type="text" class="qr-code-input" id="editPetWeight" value="${escapeHtml(pet.weight || '')}" placeholder="예: 11.4kg" style="background:var(--bg-cream);" />
+        </label>
+      </div>
+      <div class="pet-edit-actions">
+        <button type="button" class="cta-btn cta-btn--cream" id="cancelPetEditBtn">돌아가기</button>
+        <button type="button" class="primary-cta" id="savePetEditBtn">저장하기</button>
+      </div>
+    `, container => {
+      const nameInput = container.querySelector('#editPetName');
+      const breedInput = container.querySelector('#editPetBreed');
+      const weightInput = container.querySelector('#editPetWeight');
+
+      const submitEdit = () => {
+        const name = nameInput.value.trim();
+        if (!name) {
+          nameInput.focus();
+          return showToast('반려견 이름을 입력해 주세요.');
+        }
+        Store.updatePet(petId, {
+          name,
+          breed: breedInput.value.trim(),
+          weight: weightInput.value.trim()
+        });
+        render();
+        openPetSheet();
+        showToast(`${name} 프로필을 수정했어요!`);
+      };
+
+      container.querySelector('#savePetEditBtn').addEventListener('click', submitEdit);
+      container.querySelector('#cancelPetEditBtn').addEventListener('click', openPetSheet);
+      [nameInput, breedInput, weightInput].forEach(el => {
+        el.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submitEdit();
+          }
+        });
+      });
+
+      container.querySelector('#editPetPhotoInput').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file, 260, 0.82);
+          Store.updatePetAvatar(petId, dataUrl);
+          render();
+          openPetEditSheet(petId);
+          showToast('반려견 프로필 사진을 변경했어요!');
+        } catch (err) {
+          showToast('사진을 불러오지 못했어요.');
+        }
+      });
+
+      const resetBtn = container.querySelector('#editPetPhotoResetBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          Store.updatePetAvatar(petId, '');
+          render();
+          openPetEditSheet(petId);
+          showToast('기본 프로필 아이콘으로 변경했어요.');
+        });
+      }
     });
   }
 

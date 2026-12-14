@@ -316,9 +316,11 @@
           if (!parsed.address) parsed.address = clone(DEFAULT_ADDRESS);
           if (Array.isArray(parsed.pets)) {
             parsed.pets.forEach(p => {
-              if (p.id === 'bory' || p.name === '보리' || p.id === 'dodam' || p.name === '도담이') {
+              if (p.id === 'bory' || p.name === '보리') {
                 p.id = 'dodam';
                 p.name = '도담이';
+                p.breed = '진도 믹스 · 5살';
+              } else if (p.id === 'dodam' && p.breed === '진도 믹스 · 2살') {
                 p.breed = '진도 믹스 · 5살';
               }
             });
@@ -464,6 +466,22 @@
       const p = state.pets.find(item => item.id === petId);
       if (!p) return false;
       p.avatar = avatarDataUrl || '';
+      saveState();
+      return true;
+    },
+
+    updatePet(petId, updates) {
+      const p = state.pets.find(item => item.id === petId);
+      if (!p) return false;
+      if (updates && typeof updates.name === 'string' && updates.name.trim()) {
+        p.name = updates.name.trim();
+      }
+      if (updates && typeof updates.breed === 'string') {
+        p.breed = updates.breed.trim() || '사랑스러운 반려견';
+      }
+      if (updates && typeof updates.weight === 'string') {
+        p.weight = updates.weight.trim();
+      }
       saveState();
       return true;
     },
