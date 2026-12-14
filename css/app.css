@@ -1618,19 +1618,20 @@ img {
 .dex-detail-art {
   display: flex;
   justify-content: center;
-  padding: 4px 0 6px;
+  padding: 14px 0 0;
+  margin-bottom: -6px;
 }
 
 .dex-detail-art img {
-  width: 144px;
-  height: 140px;
+  width: 184px;
+  height: 168px;
   object-fit: contain;
 }
 
 .dex-detail-art--sweetpotato img,
 .dex-detail-art--duck img {
-  width: 176px;
-  height: 148px;
+  width: 214px;
+  height: 176px;
 }
 
 .dex-detail-art--pollack {
