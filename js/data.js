@@ -16,9 +16,9 @@
       tags: ['고구마 100%', '바삭·쫄깃'],
       meta: '고구마 100% · 바삭·쫄깃',
       quote: '"고구마 첫 입을 기록하면 변신해요!"',
-      image: 'assets/wali-sweetpotato.png',
+      image: 'assets/wali-sweetpotato.png?v=51',
       detailImage: 'assets/wali-sweetpotato-detail.png',
-      avatar: 'assets/wali-sweetpotato.png',
+      avatar: 'assets/wali-sweetpotato.png?v=51',
       collected: false,
       liked: false
     },
@@ -31,9 +31,9 @@
       tags: ['오리안심 100%', '바삭·촉촉'],
       meta: '오리안심 100% · 바삭·촉촉',
       quote: '"오리안심 첫 입을 기록하면 변신해요!"',
-      image: 'assets/wali-duck.png',
+      image: 'assets/wali-duck.png?v=51',
       detailImage: 'assets/wali-duck-detail.png',
-      avatar: 'assets/wali-duck.png',
+      avatar: 'assets/wali-duck.png?v=51',
       collected: false,
       liked: false
     },
@@ -46,9 +46,9 @@
       tags: ['닭가슴살 100%', '바삭·쫄깃'],
       meta: '닭가슴살 100% · 바삭·쫄깃',
       quote: '"닭가슴살 첫 입을 기록하면 변신해요!"',
-      image: 'assets/wali-chicken.png',
+      image: 'assets/wali-chicken.png?v=51',
       detailImage: 'assets/wali-chicken-detail.png',
-      avatar: 'assets/wali-chicken.png',
+      avatar: 'assets/wali-chicken.png?v=51',
       collected: false,
       liked: false
     },
@@ -61,9 +61,9 @@
       tags: ['연어 100%', '바삭·오독'],
       meta: '연어 100% · 바삭·오독',
       quote: '"연어 첫 입을 기록하면 변신해요!"',
-      image: 'assets/wali-salmon.png',
+      image: 'assets/wali-salmon.png?v=51',
       detailImage: 'assets/wali-salmon-detail.png',
-      avatar: 'assets/wali-salmon.png',
+      avatar: 'assets/wali-salmon.png?v=51',
       collected: false,
       liked: false
     },
@@ -76,9 +76,9 @@
       tags: ['소고기 100%', '쫄깃·단단'],
       meta: '소고기 100% · 쫄깃·단단',
       quote: '"소고기 첫 입을 기록하면 변신해요!"',
-      image: 'assets/wali-beef.png',
+      image: 'assets/wali-beef.png?v=51',
       detailImage: 'assets/wali-beef-detail.png',
-      avatar: 'assets/wali-beef.png',
+      avatar: 'assets/wali-beef.png?v=51',
       collected: false,
       liked: false
     },
@@ -91,9 +91,9 @@
       tags: ['황태 100%', '바삭·쫄깃'],
       meta: '황태 100% · 바삭·쫄깃',
       quote: '"황태 첫 입을 기록하면 변신해요!"',
-      image: 'assets/wali-pollack.png',
+      image: 'assets/wali-pollack.png?v=51',
       detailImage: 'assets/wali-pollack-detail.png',
-      avatar: 'assets/wali-pollack.png',
+      avatar: 'assets/wali-pollack.png?v=51',
       collected: false,
       liked: false
     }
@@ -335,7 +335,11 @@
           if (Array.isArray(parsed.walis)) {
             parsed.walis.forEach(w => {
               const def = DEFAULT_WALIS.find(d => d.id === w.id);
-              if (def && def.detailImage) w.detailImage = def.detailImage;
+              if (def) {
+                w.image = def.image;
+                w.avatar = def.avatar;
+                if (def.detailImage) w.detailImage = def.detailImage;
+              }
             });
           }
           return parsed;

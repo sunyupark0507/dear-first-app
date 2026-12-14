@@ -1528,6 +1528,13 @@ img {
   object-fit: contain;
 }
 
+.dex-card__img--sweetpotato { transform: scale(1.06); }
+.dex-card__img--beef        { transform: scale(1.04); }
+.dex-card__img--duck        { transform: scale(1.00); }
+.dex-card__img--chicken     { transform: scale(0.98); }
+.dex-card__img--pollack     { transform: scale(1.05); }
+.dex-card__img--salmon      { transform: scale(1.08); }
+
 .dex-card.is-locked .dex-card__img {
   filter: brightness(0) opacity(0.16);
 }

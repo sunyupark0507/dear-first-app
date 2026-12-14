@@ -1133,7 +1133,7 @@
             </button>
           </div>
           <div class="dex-card__img-wrap">
-            <img class="dex-card__img" src="${w.image}" alt="${escapeHtml(w.name)}" />
+            <img class="dex-card__img dex-card__img--${w.id}" src="${w.image}" alt="${escapeHtml(w.name)}" />
           </div>
           <div class="dex-card__copy">
             <p class="dex-card__name">${escapeHtml(w.name)}</p>
