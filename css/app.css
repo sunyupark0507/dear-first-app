@@ -3051,3 +3051,96 @@ img {
   display: block;
   pointer-events: none;
 }
+
+/* ==========================================================================
+   Dex Card -> Detail Shared-Element Expansion & Sheet Rise Animation
+   ========================================================================== */
+.dex-expand-overlay {
+  position: absolute;
+  z-index: 900;
+  background: var(--accent-yellow);
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: 0 18px 36px rgba(31, 42, 68, 0.14);
+  transition:
+    left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease;
+}
+
+.dex-expand-overlay.is-expanded {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  box-shadow: none;
+}
+
+.dex-expand-overlay.is-fading {
+  opacity: 0;
+}
+
+.dex-expand-overlay__art {
+  width: 170px;
+  height: 170px;
+  object-fit: contain;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.dex-expand-overlay.is-expanded .dex-expand-overlay__art {
+  transform: scale(1.12) translateY(-14px);
+  opacity: 0;
+}
+
+@keyframes dexDetailHeroIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dexDetailArtPop {
+  from {
+    opacity: 0;
+    transform: scale(0.84) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dexDetailSheetRise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.screen-body.anim-dex-expand .dex-detail-hero .top-bar,
+.screen-body.anim-dex-expand .dex-detail-title-row {
+  animation: dexDetailHeroIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.screen-body.anim-dex-expand .dex-detail-art img {
+  animation: dexDetailArtPop 0.38s cubic-bezier(0.34, 1.45, 0.64, 1) 0.04s both;
+}
+
+.screen-body.anim-dex-expand .dex-detail-sheet {
+  animation: dexDetailSheetRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}

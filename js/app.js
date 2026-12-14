@@ -1323,9 +1323,44 @@
     });
   }
 
+  let dexExpanding = false;
+
   function openActiveDexAction(wali) {
     if (wali.collected) {
-      navigate('dex-detail', { waliId: wali.id });
+      if (dexExpanding) return;
+      const shell = document.getElementById('phoneShell');
+      const activeCard = screenRoot.querySelector(`.dex-card[data-dex-card="${ui.dexIndex}"]`);
+      if (shell && activeCard) {
+        dexExpanding = true;
+        const shellRect = shell.getBoundingClientRect();
+        const cardRect = activeCard.getBoundingClientRect();
+
+        const overlay = document.createElement('div');
+        overlay.className = 'dex-expand-overlay';
+        overlay.style.left = `${cardRect.left - shellRect.left}px`;
+        overlay.style.top = `${cardRect.top - shellRect.top}px`;
+        overlay.style.width = `${cardRect.width}px`;
+        overlay.style.height = `${cardRect.height}px`;
+        overlay.innerHTML = `<img class="dex-expand-overlay__art" src="${wali.image}" alt="" />`;
+        shell.appendChild(overlay);
+
+        // Force layout then expand to fill phoneShell
+        void overlay.offsetWidth;
+        requestAnimationFrame(() => {
+          overlay.classList.add('is-expanded');
+        });
+
+        setTimeout(() => {
+          navigate('dex-detail', { waliId: wali.id, transition: 'dex-expand' });
+          overlay.classList.add('is-fading');
+          setTimeout(() => {
+            overlay.remove();
+            dexExpanding = false;
+          }, 180);
+        }, 260);
+      } else {
+        navigate('dex-detail', { waliId: wali.id, transition: 'dex-expand' });
+      }
     } else {
       const related = Store.getSnacksByWali(wali.id);
       navigate('record', { snackId: related[0] ? related[0].id : 'beef-jerky' });
