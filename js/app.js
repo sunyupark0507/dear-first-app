@@ -403,7 +403,6 @@
         <section class="home-section">
           <div class="section-header">
             <h2 class="section-header__title">${escapeHtml(pet.name)}의 첫 입 탐험</h2>
-            <button type="button" class="section-header__link" id="homeGoDexLink">도감 전체보기 ${ARROW_R_SM}</button>
           </div>
 
           <div class="hero-peek-row">
@@ -430,7 +429,7 @@
         <section class="home-section">
           <div class="section-header">
             <h2 class="section-header__title">최근 기록 &amp; 추천 간식</h2>
-            <button type="button" class="section-header__link" id="homeGoSnacks">전체 ${ARROW_R_SM}</button>
+            <button type="button" class="section-header__link" id="homeGoSnacks">구매 ${ARROW_R_SM}</button>
           </div>
 
           <div class="bento-grid">
@@ -475,7 +474,6 @@
     document.getElementById('homeCartBtn').addEventListener('click', () => navigate('cart'));
     document.getElementById('homeQrBtn').addEventListener('click', () => navigate('qr'));
     document.getElementById('homePetBtn').addEventListener('click', openPetSheet);
-    document.getElementById('homeGoDexLink').addEventListener('click', () => navigate('dex'));
     document.getElementById('homeHeroWali').addEventListener('click', () => navigate('dex'));
     document.getElementById('homeQuickLog').addEventListener('click', () => navigate('record', { date: todayStr }));
     document.getElementById('homeGoSnacks').addEventListener('click', () => navigate('snacks'));
@@ -731,7 +729,7 @@
         ? `<span class="pill pill--danger pill--xs" style="margin-left:4px; display:inline-flex; align-items:center; gap:3px;">${WARN_ICON} 주의</span>`
         : '';
       return `
-        <div class="log-row-card" data-log-snack="${snack.id}" style="cursor:pointer;">
+        <div class="log-row-card log-row-card--cta" data-log-snack="${snack.id}" style="cursor:pointer;">
           <div class="log-row-card__thumb">
             <img src="${snack.image}" alt="${escapeHtml(snack.name)}" />
           </div>
@@ -798,7 +796,7 @@
 
         <div class="log-row-list">
           ${dayLogsHtml}
-          <button type="button" class="log-row-card log-row-card--cta" id="calAddNewLogBtn">
+          <button type="button" class="log-row-card" id="calAddNewLogBtn">
             <span class="circle-btn circle-btn--38 circle-btn--white">${PLUS_ICON}</span>
             <div class="log-row-card__info">
               <p class="log-row-card__title">${selLabel} 새 간식 기록하기</p>
