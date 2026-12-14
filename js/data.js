@@ -295,7 +295,7 @@
 
   const DEFAULT_PETS = [
     { id: 'wali', name: '왈이', breed: '믹스견 · 3살', weight: '6.2kg', avatar: '' },
-    { id: 'dodam', name: '도담이', breed: '진도 믹스 · 2살', weight: '11.4kg', avatar: '' }
+    { id: 'dodam', name: '도담이', breed: '진도 믹스 · 5살', weight: '11.4kg', avatar: '' }
   ];
 
   function clone(obj) {
@@ -319,7 +319,7 @@
               if (p.id === 'bory' || p.name === '보리' || p.id === 'dodam' || p.name === '도담이') {
                 p.id = 'dodam';
                 p.name = '도담이';
-                p.breed = '진도 믹스 · 2살';
+                p.breed = '진도 믹스 · 5살';
               }
             });
             if (parsed.activePetId === 'bory') parsed.activePetId = 'dodam';
