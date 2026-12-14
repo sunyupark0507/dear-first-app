@@ -188,6 +188,7 @@
   // Navigation & Sheets
   // --------------------------------------------------------------------------
   function navigate(route, opts = {}) {
+    const prevRoute = ui.route;
     if (ui.route === 'qr' && route !== 'qr') {
       QR.stop();
     }
@@ -230,12 +231,22 @@
       ui.dexDetailTab = 'stats';
     }
 
+    const TAB_ORDER = ['home', 'calendar', 'dex', 'snacks'];
+    const prevTabIdx = TAB_ORDER.indexOf(prevRoute);
+    const nextTabIdx = TAB_ORDER.indexOf(route);
+
     if (opts.transition) {
       ui.transition = opts.transition;
     } else if (route === 'qr' || route === 'record') {
       ui.transition = 'modal';
     } else if (opts.replace) {
-      ui.transition = 'tab';
+      if (prevRoute === route) {
+        ui.transition = 'none';
+      } else if (prevTabIdx !== -1 && nextTabIdx !== -1) {
+        ui.transition = nextTabIdx > prevTabIdx ? 'tab-next' : 'tab-prev';
+      } else {
+        ui.transition = 'pop';
+      }
     } else {
       ui.transition = 'push';
     }

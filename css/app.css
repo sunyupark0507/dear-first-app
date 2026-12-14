@@ -311,19 +311,32 @@ img {
 }
 
 .screen-body.anim-push {
-  animation: screenPushIn 0.26s var(--ease-spring);
+  animation: screenPushIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 .screen-body.anim-pop {
-  animation: screenPopIn 0.24s var(--ease-spring);
+  animation: screenPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 .screen-body.anim-modal {
-  animation: screenModalIn 0.28s var(--ease-spring);
+  animation: screenModalIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 .screen-body.anim-tab {
-  animation: screenTabFade 0.16s ease-out;
+  animation: screenTabFade 0.22s ease-out both;
+}
+
+.screen-body.anim-tab-next {
+  animation: screenTabNext 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.screen-body.anim-tab-prev {
+  animation: screenTabPrev 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 .screen-body--tight {
@@ -355,23 +368,33 @@ img {
 }
 
 @keyframes screenPushIn {
-  from { opacity: 0; transform: translate3d(26px, 0, 0); }
+  from { opacity: 0; transform: translate3d(72px, 0, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes screenPopIn {
-  from { opacity: 0; transform: translate3d(-22px, 0, 0); }
+  from { opacity: 0; transform: translate3d(-56px, 0, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes screenModalIn {
-  from { opacity: 0; transform: translate3d(0, 26px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0; transform: translate3d(0, 72px, 0) scale(0.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes screenTabFade {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes screenTabNext {
+  from { opacity: 0; transform: translate3d(44px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes screenTabPrev {
+  from { opacity: 0; transform: translate3d(-44px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes calSlideNext {
