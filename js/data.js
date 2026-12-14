@@ -17,6 +17,7 @@
       meta: '고구마 100% · 바삭·쫄깃',
       quote: '"고구마 첫 입을 기록하면 변신해요!"',
       image: 'assets/wali-sweetpotato.png',
+      detailImage: 'assets/wali-sweetpotato-detail.png',
       avatar: 'assets/wali-sweetpotato.png',
       collected: false,
       liked: false
@@ -31,6 +32,7 @@
       meta: '오리안심 100% · 바삭·촉촉',
       quote: '"오리안심 첫 입을 기록하면 변신해요!"',
       image: 'assets/wali-duck.png',
+      detailImage: 'assets/wali-duck-detail.png',
       avatar: 'assets/wali-duck.png',
       collected: false,
       liked: false
@@ -45,6 +47,7 @@
       meta: '닭가슴살 100% · 바삭·쫄깃',
       quote: '"닭가슴살 첫 입을 기록하면 변신해요!"',
       image: 'assets/wali-chicken.png',
+      detailImage: 'assets/wali-chicken-detail.png',
       avatar: 'assets/wali-chicken.png',
       collected: false,
       liked: false
@@ -59,6 +62,7 @@
       meta: '연어 100% · 바삭·오독',
       quote: '"연어 첫 입을 기록하면 변신해요!"',
       image: 'assets/wali-salmon.png',
+      detailImage: 'assets/wali-salmon-detail.png',
       avatar: 'assets/wali-salmon.png',
       collected: false,
       liked: false
@@ -73,6 +77,7 @@
       meta: '소고기 100% · 쫄깃·단단',
       quote: '"소고기 첫 입을 기록하면 변신해요!"',
       image: 'assets/wali-beef.png',
+      detailImage: 'assets/wali-beef-detail.png',
       avatar: 'assets/wali-beef.png',
       collected: false,
       liked: false
@@ -87,6 +92,7 @@
       meta: '황태 100% · 바삭·쫄깃',
       quote: '"황태 첫 입을 기록하면 변신해요!"',
       image: 'assets/wali-pollack.png',
+      detailImage: 'assets/wali-pollack-detail.png',
       avatar: 'assets/wali-pollack.png',
       collected: false,
       liked: false
@@ -325,6 +331,12 @@
               }
             });
             if (parsed.activePetId === 'bory') parsed.activePetId = 'dodam';
+          }
+          if (Array.isArray(parsed.walis)) {
+            parsed.walis.forEach(w => {
+              const def = DEFAULT_WALIS.find(d => d.id === w.id);
+              if (def && def.detailImage) w.detailImage = def.detailImage;
+            });
           }
           return parsed;
         }

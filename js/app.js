@@ -1479,7 +1479,7 @@
           </div>
 
           <div class="dex-detail-art">
-            <img src="${wali.image}" alt="${escapeHtml(wali.name)}" />
+            <img src="${wali.detailImage || wali.image}" alt="${escapeHtml(wali.name)}" />
           </div>
         </div>
 
