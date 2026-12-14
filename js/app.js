@@ -1513,7 +1513,7 @@
             <span class="dex-detail-num">${wali.num3}</span>
           </div>
 
-          <div class="dex-detail-art">
+          <div class="dex-detail-art dex-detail-art--${wali.id}">
             <img src="${wali.detailImage || wali.image}" alt="${escapeHtml(wali.name)}" />
           </div>
         </div>

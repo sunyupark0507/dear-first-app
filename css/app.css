@@ -1619,6 +1619,16 @@ img {
   object-fit: contain;
 }
 
+.dex-detail-art--sweetpotato img,
+.dex-detail-art--duck img {
+  width: 176px;
+  height: 148px;
+}
+
+.dex-detail-art--pollack {
+  transform: translateX(-12px);
+}
+
 .dex-detail-sheet {
   flex: 1;
   background: var(--bg-white);
