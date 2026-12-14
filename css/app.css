@@ -474,6 +474,7 @@ img {
    Shared Primitives (Top Bar, Pills, Circle Buttons, Section Headers)
    ========================================================================== */
 .top-bar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -486,10 +487,15 @@ img {
 }
 
 .top-bar__title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   font-size: 16px;
   font-weight: 700;
   color: var(--ink);
   margin: 0;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .brand-logo {
