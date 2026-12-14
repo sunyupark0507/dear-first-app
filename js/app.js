@@ -2436,10 +2436,10 @@
   // Init
   render();
 
-  // App Splash Loading Screen (~2.2s short intro clip)
+  // App Splash Loading Screen (~2.2s animated WebP — guaranteed autoplay on iOS)
   (function initAppSplash() {
     const splash = document.getElementById('appSplash');
-    const video = document.getElementById('appSplashVideo');
+    const img = document.getElementById('appSplashImg');
     if (!splash) return;
 
     const urlQrParam = new URLSearchParams(window.location.search).get('qr');
@@ -2449,6 +2449,7 @@
     }
 
     let dismissed = false;
+    let started = false;
     const dismiss = () => {
       if (dismissed) return;
       dismissed = true;
@@ -2456,23 +2457,27 @@
       setTimeout(() => splash.remove(), 400);
     };
 
+    const startPlaybackTimer = () => {
+      if (started) return;
+      started = true;
+      setTimeout(dismiss, 2200);
+    };
+
     splash.addEventListener('click', dismiss);
 
-    if (video) {
-      video.muted = true;
-      video.addEventListener('ended', dismiss, { once: true });
-      video.addEventListener('error', () => setTimeout(dismiss, 1400), { once: true });
-      const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          // If autoplay is blocked by browser policy, keep poster briefly then fade out
-          setTimeout(dismiss, 1600);
-        });
+    if (img) {
+      if (img.complete && img.naturalWidth > 0) {
+        startPlaybackTimer();
+      } else {
+        img.addEventListener('load', startPlaybackTimer, { once: true });
+        img.addEventListener('error', () => setTimeout(dismiss, 400), { once: true });
       }
+    } else {
+      startPlaybackTimer();
     }
 
-    // Hard safety cap so splash never hangs (2.2s clip + brief buffer)
-    setTimeout(dismiss, 2600);
+    // Hard safety cap on slow networks
+    setTimeout(dismiss, 3400);
   })();
 
   // Support deep-link QR scan from native phone camera (e.g. ?qr=DF-BF501)
