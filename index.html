@@ -22,15 +22,16 @@
   <meta name="twitter:title" content="DEAR FIRST" />
   <meta name="twitter:description" content="반려견 첫 입 기록 캘린더, 왈이 도감, 단일 원료 간식" />
   <meta name="twitter:image" content="https://sunyupark0507.github.io/dear-first-app/assets/app-icon-512.png" />
-  <link rel="manifest" href="manifest.json?v=10" />
+  <link rel="manifest" href="manifest.json?v=11" />
   <link rel="icon" type="image/png" href="assets/app-icon-192.png?v=9" />
   <link rel="apple-touch-icon" sizes="512x512" href="assets/app-icon-512.png?v=9" />
+  <link rel="preload" as="image" href="assets/splash-loading.webp?v=2" />
 
   <!-- Fonts: KoPub Dotum + OkMallangB / OkDandan (in app.css) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-kopub@1.0/kopubdotum.min.css" />
 
-  <link rel="stylesheet" href="css/app.css?v=43" />
+  <link rel="stylesheet" href="css/app.css?v=44" />
 </head>
 <body>
   <div class="desktop-stage">
@@ -76,8 +77,10 @@
         <img
           class="app-splash__video"
           id="appSplashImg"
-          src="assets/splash-loading.webp?v=1"
+          src="assets/splash-loading.webp?v=2"
           alt="DEAR FIRST 로딩 중"
+          decoding="sync"
+          fetchpriority="high"
         />
       </div>
     </div>
@@ -89,6 +92,6 @@
 
   <script src="js/data.js?v=29"></script>
   <script src="js/qr.js?v=10"></script>
-  <script src="js/app.js?v=45"></script>
+  <script src="js/app.js?v=46"></script>
 </body>
 </html>

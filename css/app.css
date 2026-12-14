@@ -3035,7 +3035,7 @@ img {
   justify-content: center;
   overflow: hidden;
   opacity: 1;
-  transition: opacity 0.38s ease;
+  transition: opacity 0.24s ease;
   cursor: pointer;
 }
 

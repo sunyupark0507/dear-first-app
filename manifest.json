@@ -4,7 +4,7 @@
   "description": "반려견 첫 입 기록 캘린더, 스와이프 왈이 도감, 제품 QR 스캔 앱",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#FFFFFF",
+  "background_color": "#FBF49A",
   "theme_color": "#FFFFFF",
   "orientation": "portrait",
   "icons": [
