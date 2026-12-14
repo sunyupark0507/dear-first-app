@@ -25,7 +25,6 @@
   <link rel="manifest" href="manifest.json?v=11" />
   <link rel="icon" type="image/png" href="assets/app-icon-192.png?v=9" />
   <link rel="apple-touch-icon" sizes="512x512" href="assets/app-icon-512.png?v=9" />
-  <link rel="preload" as="image" href="assets/splash-loading.webp?v=3" />
 
   <!-- Fonts: KoPub Dotum + OkMallangB / OkDandan (in app.css) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -74,14 +73,16 @@
 
       <!-- App Splash Loading Screen -->
       <div class="app-splash" id="appSplash" aria-label="DEAR FIRST 로딩 중">
-        <img
+        <video
           class="app-splash__video"
-          id="appSplashImg"
-          src="assets/splash-loading.webp?v=3"
-          alt="DEAR FIRST 로딩 중"
-          decoding="sync"
-          fetchpriority="high"
-        />
+          id="appSplashVideo"
+          src="assets/splash-loading.mp4?v=1"
+          autoplay
+          muted
+          playsinline
+          preload="auto"
+          aria-label="DEAR FIRST 로딩 중"
+        ></video>
       </div>
     </div>
   </div>
@@ -92,6 +93,6 @@
 
   <script src="js/data.js?v=31"></script>
   <script src="js/qr.js?v=10"></script>
-  <script src="js/app.js?v=53"></script>
+  <script src="js/app.js?v=54"></script>
 </body>
 </html>
