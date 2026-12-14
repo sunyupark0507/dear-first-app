@@ -2482,7 +2482,7 @@
   // Init
   render();
 
-  // App Splash Loading Screen (snappy ~0.9s animated WebP; cuts off cleanly once app is ready)
+  // App Splash Loading Screen (loops until page finishes loading, then dismisses immediately)
   (function initAppSplash() {
     const splash = document.getElementById('appSplash');
     if (!splash) return;
@@ -2494,8 +2494,6 @@
     }
 
     let dismissed = false;
-    let minElapsed = false;
-    let appReady = document.readyState === 'complete';
 
     const dismiss = () => {
       if (dismissed) return;
@@ -2504,26 +2502,16 @@
       setTimeout(() => splash.remove(), 260);
     };
 
-    const tryDismiss = () => {
-      if (minElapsed && appReady) dismiss();
-    };
-
     splash.addEventListener('click', dismiss);
 
-    setTimeout(() => {
-      minElapsed = true;
-      tryDismiss();
-    }, 850);
-
-    if (!appReady) {
-      window.addEventListener('load', () => {
-        appReady = true;
-        tryDismiss();
-      }, { once: true });
+    if (document.readyState === 'complete') {
+      dismiss();
+    } else {
+      window.addEventListener('load', dismiss, { once: true });
     }
 
-    // Hard cap so splash never feels sluggish even on slow networks
-    setTimeout(dismiss, 1250);
+    // Safety fallback in case an external resource stalls indefinitely
+    setTimeout(dismiss, 10000);
   })();
 
   // Support deep-link QR scan from native phone camera (e.g. ?qr=DF-BF501)
