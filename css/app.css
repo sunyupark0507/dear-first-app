@@ -135,13 +135,19 @@ img {
     gap: 18px;
   }
   .screen-body--home {
-    padding-top: max(24px, calc(env(safe-area-inset-top) + 12px));
+    padding-top: max(28px, calc(env(safe-area-inset-top) + 16px));
     gap: 22px;
   }
   .screen-body--flush {
     padding-top: max(28px, calc(env(safe-area-inset-top) + 16px));
     padding-left: 0;
     padding-right: 0;
+  }
+  .top-bar {
+    min-height: 42px;
+  }
+  .top-bar--padded {
+    padding: 0 clamp(18px, 5.2vw, 24px);
   }
   .screen-body--yellow {
     padding: 0;
@@ -479,6 +485,7 @@ img {
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  min-height: 36px;
   flex-shrink: 0;
 }
 
@@ -502,6 +509,7 @@ img {
   width: 56px;
   height: 34px;
   object-fit: contain;
+  object-position: left center;
   mix-blend-mode: multiply;
 }
 
@@ -603,7 +611,7 @@ img {
    01 HOME SCREEN
    ========================================================================== */
 .screen-body--home {
-  padding-top: 18px;
+  padding-top: 28px;
   gap: 20px;
 }
 
@@ -642,7 +650,7 @@ img {
 
 @media (max-width: 480px) {
   .screen-body--home {
-    padding-top: max(24px, calc(env(safe-area-inset-top) + 14px));
+    padding-top: max(28px, calc(env(safe-area-inset-top) + 16px));
     gap: 22px;
   }
 }
