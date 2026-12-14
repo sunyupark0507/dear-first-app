@@ -2436,6 +2436,45 @@
   // Init
   render();
 
+  // App Splash Loading Screen (~2.2s short intro clip)
+  (function initAppSplash() {
+    const splash = document.getElementById('appSplash');
+    const video = document.getElementById('appSplashVideo');
+    if (!splash) return;
+
+    const urlQrParam = new URLSearchParams(window.location.search).get('qr');
+    if (urlQrParam) {
+      splash.remove();
+      return;
+    }
+
+    let dismissed = false;
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      splash.classList.add('is-hidden');
+      setTimeout(() => splash.remove(), 400);
+    };
+
+    splash.addEventListener('click', dismiss);
+
+    if (video) {
+      video.muted = true;
+      video.addEventListener('ended', dismiss, { once: true });
+      video.addEventListener('error', () => setTimeout(dismiss, 1400), { once: true });
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // If autoplay is blocked by browser policy, keep poster briefly then fade out
+          setTimeout(dismiss, 1600);
+        });
+      }
+    }
+
+    // Hard safety cap so splash never hangs (2.2s clip + brief buffer)
+    setTimeout(dismiss, 2600);
+  })();
+
   // Support deep-link QR scan from native phone camera (e.g. ?qr=DF-BF501)
   const urlQr = new URLSearchParams(window.location.search).get('qr');
   if (urlQr) {

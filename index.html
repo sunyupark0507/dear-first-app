@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-kopub@1.0/kopubdotum.min.css" />
 
-  <link rel="stylesheet" href="css/app.css?v=42" />
+  <link rel="stylesheet" href="css/app.css?v=43" />
 </head>
 <body>
   <div class="desktop-stage">
@@ -70,6 +70,21 @@
 
       <!-- Toast Feedback -->
       <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
+
+      <!-- App Splash Loading Screen -->
+      <div class="app-splash" id="appSplash" aria-label="DEAR FIRST 로딩 중">
+        <video
+          class="app-splash__video"
+          id="appSplashVideo"
+          src="assets/splash-loading.mp4?v=1"
+          poster="assets/splash-poster.jpg?v=1"
+          autoplay
+          muted
+          playsinline
+          webkit-playsinline
+          preload="auto"
+        ></video>
+      </div>
     </div>
   </div>
 
@@ -79,6 +94,6 @@
 
   <script src="js/data.js?v=29"></script>
   <script src="js/qr.js?v=10"></script>
-  <script src="js/app.js?v=43"></script>
+  <script src="js/app.js?v=44"></script>
 </body>
 </html>
