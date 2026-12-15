@@ -23,6 +23,16 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'PretendardLatin';
+  src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'),
+       url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0041-005A, U+0061-007A;
+}
+
 :root {
   --bg-white: #ffffff;
   --bg-cream: #faf7f0;
@@ -41,8 +51,8 @@
 
   --font-display: 'OkDandan', 'KoPub Dotum', sans-serif;
   --font-num: 'OkMallangB', 'KoPub Dotum', sans-serif;
-  --font-body: 'KoPub Dotum', 'KoPubWorldDotum', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-stat: 'KoPub Dotum', 'KoPubWorldDotum', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'PretendardLatin', 'KoPub Dotum', 'KoPubWorldDotum', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-stat: 'PretendardLatin', 'KoPub Dotum', 'KoPubWorldDotum', -apple-system, BlinkMacSystemFont, sans-serif;
 
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
