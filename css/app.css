@@ -3400,6 +3400,20 @@ img {
   color: var(--ink);
 }
 
+.archive-rank-row__num.is-untested {
+  background: rgba(31, 42, 68, 0.05);
+  color: rgba(31, 42, 68, 0.35);
+}
+
+.archive-rank-row.is-untested {
+  opacity: 0.72;
+}
+
+.archive-rank-row__score.is-untested {
+  color: rgba(31, 42, 68, 0.42);
+  font-weight: 600;
+}
+
 .archive-rank-row__avatar {
   width: 34px;
   height: 34px;

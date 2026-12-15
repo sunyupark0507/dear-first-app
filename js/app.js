@@ -734,29 +734,32 @@
       ? `${pet.name}는 ${topTextureShort} 식감의 ${topItem.wali.ingredient} 간식을 가장 좋아해요!`
       : `간식을 기록하면 ${pet.name}만의 취향 리포트가 자동으로 완성돼요.`;
 
-    // Ranking rows
-    const rankingHtml = ranked.map((item, idx) => {
+    // Ranking rows (only experienced ingredients receive a rank number; unexperienced show '-')
+    let rankCounter = 0;
+    const rankingHtml = ranked.map(item => {
       const { wali, pref } = item;
+      const isTested = pref.count > 0;
+      const rankNum = isTested ? ++rankCounter : null;
       const barColor = pref.hasWarning
         ? 'danger'
         : pref.scorePct >= 85
           ? 'yellow'
-          : pref.count > 0
+          : isTested
             ? 'blue'
             : 'muted';
-      const scoreText = pref.count > 0 ? `${pref.scorePct}%` : '미경험';
-      const fillWidth = pref.count > 0 ? Math.max(12, pref.scorePct) : 0;
+      const scoreText = isTested ? `${pref.scorePct}%` : '미경험';
+      const fillWidth = isTested ? Math.max(12, pref.scorePct) : 0;
 
       return `
-        <button type="button" class="archive-rank-row" data-archive-wali="${wali.id}">
-          <span class="archive-rank-row__num ${idx === 0 && pref.count > 0 ? 'is-top' : ''}">${idx + 1}</span>
+        <button type="button" class="archive-rank-row ${isTested ? '' : 'is-untested'}" data-archive-wali="${wali.id}">
+          <span class="archive-rank-row__num ${rankNum === 1 ? 'is-top' : ''} ${isTested ? '' : 'is-untested'}">${isTested ? rankNum : '-'}</span>
           <span class="archive-rank-row__avatar">
             <img src="${wali.image}" alt="${escapeHtml(wali.name)}" />
           </span>
           <div class="archive-rank-row__body">
             <div class="archive-rank-row__top">
               <span class="archive-rank-row__name">${escapeHtml(wali.ingredient)} <small>${escapeHtml(wali.name)}</small></span>
-              <span class="archive-rank-row__score">${scoreText}</span>
+              <span class="archive-rank-row__score ${isTested ? '' : 'is-untested'}">${scoreText}</span>
             </div>
             <div class="archive-bar-track">
               <span class="archive-bar-fill archive-bar-fill--${barColor}" style="width:${fillWidth}%;"></span>
