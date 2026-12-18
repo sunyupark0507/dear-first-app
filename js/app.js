@@ -2763,7 +2763,7 @@
   // Init
   render();
 
-  // App Splash Loading Screen (plays 1-play animated WebP once for 3.33s, works on all iOS/Safari modes)
+  // App Splash Loading Screen (plays 1-play animated WebP once for 2.88s, works on all iOS/Safari modes)
   (function initAppSplash() {
     const splash = document.getElementById('appSplash');
     if (!splash) return;
@@ -2775,7 +2775,7 @@
     }
 
     const img = document.getElementById('appSplashImg');
-    const SPLASH_DURATION_MS = 3400;
+    const SPLASH_DURATION_MS = 2950;
     let dismissed = false;
     let timerStarted = false;
 
