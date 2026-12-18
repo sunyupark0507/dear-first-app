@@ -1894,8 +1894,28 @@
   // --------------------------------------------------------------------------
   // 06-A SNACK CATALOG LIST SCREEN (브랜드 간식 전체 리스트)
   // --------------------------------------------------------------------------
+  let snackPhotosPreloaded = false;
+  function preloadSnackRealPhotos(snacks) {
+    if (snackPhotosPreloaded) return;
+    snackPhotosPreloaded = true;
+    const run = () => {
+      snacks.forEach(s => {
+        if (!s.realPhoto) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = s.realPhoto;
+      });
+    };
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(run, { timeout: 1200 });
+    } else {
+      setTimeout(run, 180);
+    }
+  }
+
   function renderSnacksList() {
     const allSnacks = Store.getSnacks();
+    preloadSnackRealPhotos(allSnacks);
     const filters = ['전체', '고구마', '오리안심', '닭가슴살', '연어', '소고기', '황태'];
     const filtered = ui.snackFilter === '전체'
       ? allSnacks
@@ -1994,7 +2014,7 @@
         <div class="snack-hero-card">
           <div class="snack-hero-photo-wrap">
             <button type="button" class="snack-hero-photo-btn" id="snackHeroPhotoBtn" aria-label="실물 패키지 사진 크게 보기">
-              <img src="${snack.realPhoto || snack.image}" alt="${escapeHtml(snack.name)}" />
+              <img src="${snack.realPhoto || snack.image}" alt="${escapeHtml(snack.name)}" decoding="async" fetchpriority="high" />
             </button>
             <button type="button" class="circle-btn circle-btn--white circle-btn--heart snack-hero-like ${snack.liked ? 'is-liked' : 'is-unliked'}" id="snackLikeBtn" aria-label="찜하기">
               <img src="assets/icon-heart.png" alt="" />
