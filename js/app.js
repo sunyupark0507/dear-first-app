@@ -1995,9 +1995,8 @@
           <button type="button" class="circle-btn circle-btn--white circle-btn--heart snack-hero-like ${snack.liked ? 'is-liked' : 'is-unliked'}" id="snackLikeBtn" aria-label="찜하기">
             <img src="assets/icon-heart.png" alt="" />
           </button>
-          <button type="button" class="snack-hero-circle snack-hero-circle--btn" id="snackHeroPhotoBtn" aria-label="실물 패키지 사진 보기">
-            <img src="${snack.image}" alt="${escapeHtml(snack.name)}" />
-            <span class="snack-hero-photo-hint">실물 보기</span>
+          <button type="button" class="snack-hero-circle snack-hero-circle--btn" id="snackHeroPhotoBtn" aria-label="실물 패키지 사진 크게 보기">
+            <img src="${snack.realPhoto || snack.image}" alt="${escapeHtml(snack.name)}" />
           </button>
           <h2 class="display-title snack-hero-name">${escapeHtml(snack.name)}</h2>
           <div class="snack-tags">
