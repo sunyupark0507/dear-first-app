@@ -1536,6 +1536,20 @@ img {
   background: var(--bg-cream);
 }
 
+.dex-mix-lock-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--bg-white);
+  color: var(--ink-60);
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .dex-card__active-only {
   transition: opacity 0.24s ease, transform 0.28s var(--ease-spring);
 }

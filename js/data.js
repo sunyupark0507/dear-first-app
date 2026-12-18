@@ -99,6 +99,51 @@
     }
   ];
 
+  const SPECIAL_MIX_WALIS = [
+    {
+      id: 'mix-duck-sweetpotato',
+      num: '07',
+      num3: '#007',
+      name: '??? 왈이',
+      ingredient: '오리안심 × 고구마',
+      meta: '오리안심 × 고구마 · 스페셜 믹스',
+      quote: '"오리안심과 고구마가 만나면 어떤 모습일까?"',
+      image: 'assets/wali-duck.png?v=51',
+      silhouetteClass: 'duck',
+      isSpecialMix: true,
+      collected: false,
+      liked: false
+    },
+    {
+      id: 'mix-chicken-pollack',
+      num: '08',
+      num3: '#008',
+      name: '??? 왈이',
+      ingredient: '닭가슴살 × 황태',
+      meta: '닭가슴살 × 황태 · 스페셜 믹스',
+      quote: '"닭가슴살과 황태가 만나면 어떤 모습일까?"',
+      image: 'assets/wali-chicken.png?v=51',
+      silhouetteClass: 'chicken',
+      isSpecialMix: true,
+      collected: false,
+      liked: false
+    },
+    {
+      id: 'mix-salmon-sweetpotato',
+      num: '09',
+      num3: '#009',
+      name: '??? 왈이',
+      ingredient: '연어 × 고구마',
+      meta: '연어 × 고구마 · 스페셜 믹스',
+      quote: '"연어와 고구마가 만나면 어떤 모습일까?"',
+      image: 'assets/wali-salmon.png?v=51',
+      silhouetteClass: 'salmon',
+      isSpecialMix: true,
+      collected: false,
+      liked: false
+    }
+  ];
+
   const DEFAULT_SNACKS = [
     // 1. 닭가슴살 (꼬꼬왈이)
     {
@@ -504,6 +549,10 @@
 
     getWalis() {
       return state.walis;
+    },
+
+    getSpecialMixWalis() {
+      return SPECIAL_MIX_WALIS;
     },
 
     getWali(id) {

@@ -1385,29 +1385,38 @@
       dexWindowCleanup = null;
     }
     const walis = Store.getWalis();
+    const specialMixes = Store.getSpecialMixWalis ? Store.getSpecialMixWalis() : [];
+    const dexItems = [...walis, ...specialMixes];
+    if (ui.dexIndex >= dexItems.length) ui.dexIndex = 0;
     const collected = Store.getCollectedCount();
     const pct = Math.round((collected / walis.length) * 100);
-    const activeWali = walis[ui.dexIndex] || walis[0];
+    const activeWali = dexItems[ui.dexIndex] || dexItems[0];
 
-    const barsHtml = walis.map((w, idx) => {
+    const barsHtml = dexItems.map((w, idx) => {
       const cls = ['dex-progress-bar'];
       if (idx === ui.dexIndex) cls.push('is-active');
       else if (w.collected) cls.push('is-collected');
       return `<div class="${cls.join(' ')}" data-dex-bar="${idx}"></div>`;
     }).join('');
 
-    const cardsHtml = walis.map((w, idx) => {
+    const cardsHtml = dexItems.map((w, idx) => {
       const lockedCls = w.collected ? '' : 'is-locked';
+      const mixCls = w.isSpecialMix ? 'is-special-mix' : '';
+      const imgKey = w.silhouetteClass || w.id;
+      const badgeStatus = w.isSpecialMix ? '스페셜 믹스' : (w.collected ? '수집 완료' : '미발견');
       return `
-        <div class="dex-card ${idx === ui.dexIndex ? 'is-active' : ''} ${lockedCls}" data-dex-card="${idx}">
+        <div class="dex-card ${idx === ui.dexIndex ? 'is-active' : ''} ${lockedCls} ${mixCls}" data-dex-card="${idx}">
           <div class="dex-card__top">
-            <span class="pill pill--white pill--sm" data-dex-badge="${idx}">#${w.num} · ${w.collected ? '수집 완료' : '미발견'}</span>
-            <button type="button" class="circle-btn circle-btn--34 circle-btn--white circle-btn--heart dex-card__active-only ${w.liked ? 'is-liked' : 'is-unliked'}" data-dex-like="${w.id}" aria-label="좋아요">
-              <img src="assets/icon-heart.png" alt="" />
-            </button>
+            <span class="pill pill--white pill--sm" data-dex-badge="${idx}">#${w.num} · ${badgeStatus}</span>
+            ${w.isSpecialMix
+              ? `<span class="dex-mix-lock-badge dex-card__active-only" aria-label="미공개 스페셜">?</span>`
+              : `<button type="button" class="circle-btn circle-btn--34 circle-btn--white circle-btn--heart dex-card__active-only ${w.liked ? 'is-liked' : 'is-unliked'}" data-dex-like="${w.id}" aria-label="좋아요">
+                  <img src="assets/icon-heart.png" alt="" />
+                </button>`
+            }
           </div>
           <div class="dex-card__img-wrap">
-            <img class="dex-card__img dex-card__img--${w.id}" src="${w.image}" alt="${escapeHtml(w.name)}" />
+            <img class="dex-card__img dex-card__img--${imgKey}" src="${w.image}" alt="${escapeHtml(w.name)}" />
           </div>
           <div class="dex-card__copy">
             <p class="dex-card__name">${escapeHtml(w.name)}</p>
@@ -1418,8 +1427,8 @@
       `;
     }).join('');
 
-    const dotsHtml = walis.map((_, idx) => `
-      <button type="button" class="dex-dot ${idx === ui.dexIndex ? 'is-active' : ''}" data-dex-dot="${idx}" aria-label="${idx + 1}번 카드"></button>
+    const dotsHtml = dexItems.map((w, idx) => `
+      <button type="button" class="dex-dot ${idx === ui.dexIndex ? 'is-active' : ''} ${w.isSpecialMix ? 'is-special-mix' : ''}" data-dex-dot="${idx}" aria-label="${idx + 1}번 카드"></button>
     `).join('');
 
     screenRoot.innerHTML = `
@@ -1443,7 +1452,9 @@
         <div class="dex-footer">
           <div class="dex-dots">${dotsHtml}</div>
           <button type="button" class="primary-cta primary-cta--blue" id="dexOpenDetailBtn">
-            ${activeWali.collected ? `${escapeHtml(activeWali.name)} 자세히 보기 ${ARROW_R_SM}` : `${escapeHtml(activeWali.ingredient)} 첫 입 기록하고 해금하기 ${ARROW_R_SM}`}
+            ${activeWali.isSpecialMix
+              ? `믹스 간식 기록 시 해금 예정 · COMING SOON`
+              : (activeWali.collected ? `${escapeHtml(activeWali.name)} 자세히 보기 ${ARROW_R_SM}` : `${escapeHtml(activeWali.ingredient)} 첫 입 기록하고 해금하기 ${ARROW_R_SM}`)}
           </button>
         </div>
       </div>
@@ -1475,9 +1486,10 @@
 
         const badge = el.querySelector(`[data-dex-badge="${idx}"]`);
         if (badge) {
-          const w = walis[idx];
+          const w = dexItems[idx];
+          const st = w.isSpecialMix ? '스페셜 믹스' : (w.collected ? '수집 완료' : '미발견');
           badge.textContent = idx === ui.dexIndex
-            ? `#${w.num} · ${w.collected ? '수집 완료' : '미발견'}`
+            ? `#${w.num} · ${st}`
             : `#${w.num}`;
         }
       });
@@ -1486,10 +1498,12 @@
         d.classList.toggle('is-active', idx === ui.dexIndex);
       });
 
-      const curr = walis[ui.dexIndex] || walis[0];
-      ctaBtn.innerHTML = curr.collected
-        ? `${escapeHtml(curr.name)} 자세히 보기 ${ARROW_R_SM}`
-        : `${escapeHtml(curr.ingredient)} 첫 입 기록하고 해금하기 ${ARROW_R_SM}`;
+      const curr = dexItems[ui.dexIndex] || dexItems[0];
+      ctaBtn.innerHTML = curr.isSpecialMix
+        ? `믹스 간식 기록 시 해금 예정 · COMING SOON`
+        : (curr.collected
+          ? `${escapeHtml(curr.name)} 자세히 보기 ${ARROW_R_SM}`
+          : `${escapeHtml(curr.ingredient)} 첫 입 기록하고 해금하기 ${ARROW_R_SM}`);
     }
 
     // Initial layout without jump
@@ -1517,7 +1531,7 @@
       if (Math.abs(dx) > 6) didSwipe = true;
 
       // Edge rubber-band resistance
-      if ((ui.dexIndex === 0 && dx > 0) || (ui.dexIndex === walis.length - 1 && dx < 0)) {
+      if ((ui.dexIndex === 0 && dx > 0) || (ui.dexIndex === dexItems.length - 1 && dx < 0)) {
         dx *= 0.28;
       }
       currentDx = dx;
@@ -1532,7 +1546,7 @@
       const velocity = Math.abs(currentDx) / elapsed; // px/ms
       const threshold = velocity > 0.35 ? 28 : 68;
 
-      if (currentDx < -threshold && ui.dexIndex < walis.length - 1) {
+      if (currentDx < -threshold && ui.dexIndex < dexItems.length - 1) {
         ui.dexIndex += 1;
       } else if (currentDx > threshold && ui.dexIndex > 0) {
         ui.dexIndex -= 1;
@@ -1570,7 +1584,7 @@
           ui.dexIndex = idx;
           layoutCards(0, false);
         } else {
-          openActiveDexAction(walis[idx]);
+          openActiveDexAction(dexItems[idx]);
         }
       });
     });
@@ -1593,13 +1607,17 @@
     });
 
     ctaBtn.addEventListener('click', () => {
-      openActiveDexAction(walis[ui.dexIndex] || walis[0]);
+      openActiveDexAction(dexItems[ui.dexIndex] || dexItems[0]);
     });
   }
 
   let dexExpanding = false;
 
   function openActiveDexAction(wali) {
+    if (wali.isSpecialMix) {
+      showToast(`${wali.ingredient} 스페셜 믹스 왈이는 곧 공개될 예정이에요!`);
+      return;
+    }
     if (wali.collected) {
       if (dexExpanding) return;
       const shell = document.getElementById('phoneShell');
