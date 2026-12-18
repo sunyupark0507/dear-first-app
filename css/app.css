@@ -2063,6 +2063,14 @@ img {
   text-align: left;
 }
 
+.connected-wali-banner.is-locked {
+  background: var(--bg-cream);
+}
+
+.connected-wali-banner.is-locked .connected-wali-avatar img {
+  filter: brightness(0) opacity(0.16);
+}
+
 .connected-wali-avatar {
   width: 44px;
   height: 44px;

@@ -212,6 +212,7 @@
       ui.calMonth = d.getMonth() + 1;
     }
     if (opts.waliId) ui.activeWaliId = opts.waliId;
+    if (typeof opts.dexIndex === 'number') ui.dexIndex = opts.dexIndex;
     if (opts.snackId) ui.activeSnackId = opts.snackId;
     if (typeof opts.snackFromTab === 'boolean') ui.snackFromTab = opts.snackFromTab;
 
@@ -2046,12 +2047,12 @@
           </div>
         </div>
 
-        <button type="button" class="connected-wali-banner" id="snackGoWali">
+        <button type="button" class="connected-wali-banner ${wali.collected ? '' : 'is-locked'}" id="snackGoWali">
           <div class="connected-wali-avatar">
             <img src="${wali.avatar}" alt="${escapeHtml(wali.name)}" />
           </div>
           <div class="log-row-card__info">
-            <p class="log-row-card__sub" style="font-size:10px;">연결된 왈이 도감</p>
+            <p class="log-row-card__sub" style="font-size:10px;">${wali.collected ? '연결된 왈이 도감' : '연결된 왈이 도감 · 미발견'}</p>
             <p class="log-row-card__title" style="font-size:13px;">${escapeHtml(wali.name)}</p>
           </div>
           <span class="circle-btn circle-btn--34 circle-btn--white">${ARROW_R_SM}</span>
@@ -2095,7 +2096,13 @@
     }
 
     document.getElementById('snackGoWali').addEventListener('click', () => {
-      navigate('dex-detail', { waliId: wali.id });
+      if (wali.collected) {
+        navigate('dex-detail', { waliId: wali.id });
+      } else {
+        const walis = Store.getWalis();
+        const idx = walis.findIndex(w => w.id === wali.id);
+        navigate('dex', { dexIndex: idx >= 0 ? idx : 0 });
+      }
     });
 
     document.getElementById('snackAddLogBtn').addEventListener('click', () => {
