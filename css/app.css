@@ -1987,6 +1987,7 @@ img {
 }
 
 .snack-hero-circle {
+  position: relative;
   width: 136px;
   height: 136px;
   border-radius: 999px;
@@ -1995,13 +1996,40 @@ img {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  border: none;
+  padding: 0;
+}
+
+.snack-hero-circle--btn {
+  cursor: pointer;
+  overflow: visible;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.snack-hero-circle--btn:active {
+  transform: scale(0.96);
 }
 
 .snack-hero-circle img {
-  width: 148px;
-  height: 148px;
+  width: 106px;
+  height: 106px;
   object-fit: contain;
   mix-blend-mode: multiply;
+}
+
+.snack-hero-photo-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ink-navy, #1B2A43);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(27, 42, 67, 0.22);
 }
 
 .snack-hero-name {

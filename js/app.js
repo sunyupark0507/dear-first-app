@@ -1995,9 +1995,10 @@
           <button type="button" class="circle-btn circle-btn--white circle-btn--heart snack-hero-like ${snack.liked ? 'is-liked' : 'is-unliked'}" id="snackLikeBtn" aria-label="찜하기">
             <img src="assets/icon-heart.png" alt="" />
           </button>
-          <div class="snack-hero-circle">
+          <button type="button" class="snack-hero-circle snack-hero-circle--btn" id="snackHeroPhotoBtn" aria-label="실물 패키지 사진 보기">
             <img src="${snack.image}" alt="${escapeHtml(snack.name)}" />
-          </div>
+            <span class="snack-hero-photo-hint">실물 보기</span>
+          </button>
           <h2 class="display-title snack-hero-name">${escapeHtml(snack.name)}</h2>
           <div class="snack-tags">
             <span class="pill pill--yellow pill--sm">${escapeHtml(snack.ingredient)}</span>
@@ -2062,6 +2063,13 @@
       render();
       showToast(liked ? `${snack.name}을 찜했어요 ♥` : '찜을 취소했어요');
     });
+
+    const snackHeroPhotoBtn = document.getElementById('snackHeroPhotoBtn');
+    if (snackHeroPhotoBtn) {
+      snackHeroPhotoBtn.addEventListener('click', () => {
+        openPhotoPreview(snack.realPhoto || snack.image, `${snack.name} · 실물 패키지`);
+      });
+    }
 
     document.getElementById('snackGoWali').addEventListener('click', () => {
       navigate('dex-detail', { waliId: wali.id });

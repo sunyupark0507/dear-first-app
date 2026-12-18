@@ -155,7 +155,8 @@
       texture: '바삭 식감',
       shortMeta: 'DF-CB001 · 닭가슴살 100% · 바삭',
       shortDesc: '바삭하게 쏙쏙 먹어요',
-      image: 'assets/snack-sweetpotato-chip.png',
+      image: 'assets/wali-chicken.png',
+      realPhoto: 'assets/snacks/snack-chicken-cube.jpg',
       waliId: 'chicken',
       priceSampler: 4900,
       priceFull: 12900,
@@ -170,7 +171,8 @@
       texture: '쫄깃 식감',
       shortMeta: 'DF-CB002 · 닭가슴살 100% · 쫄깃',
       shortDesc: '쫄깃하고 담백한 한 입',
-      image: 'assets/snack-duck-jerky.png',
+      image: 'assets/wali-chicken-detail.png',
+      realPhoto: 'assets/snacks/snack-chicken-jerky.jpg',
       waliId: 'chicken',
       priceSampler: 4900,
       priceFull: 12900,
@@ -186,7 +188,8 @@
       texture: '바삭 식감',
       shortMeta: 'DF-DM001 · 오리안심 100% · 바삭',
       shortDesc: '가볍고 바삭한 오리안심',
-      image: 'assets/snack-sweetpotato-chip.png',
+      image: 'assets/wali-duck.png',
+      realPhoto: 'assets/snacks/snack-duck-cube.jpg',
       waliId: 'duck',
       priceSampler: 4900,
       priceFull: 12900,
@@ -201,7 +204,8 @@
       texture: '말랑·촉촉 식감',
       shortMeta: 'DF-DM002 · 오리안심 100% · 말랑·촉촉',
       shortDesc: '말랑·촉촉한 첫 도전',
-      image: 'assets/snack-duck-jerky.png',
+      image: 'assets/wali-duck-detail.png',
+      realPhoto: 'assets/snacks/snack-duck-jerky.jpg',
       waliId: 'duck',
       priceSampler: 4900,
       priceFull: 12900,
@@ -217,7 +221,8 @@
       texture: '쫄깃 식감',
       shortMeta: 'DF-BF001 · 소고기 100% · 쫄깃',
       shortDesc: '진한 육향의 쫄깃한 육포',
-      image: 'assets/snack-duck-jerky.png',
+      image: 'assets/wali-beef.png',
+      realPhoto: 'assets/snacks/snack-beef-cube.jpg',
       waliId: 'beef',
       priceSampler: 5400,
       priceFull: 13900,
@@ -232,7 +237,8 @@
       texture: '단단·오래 씹는 식감',
       shortMeta: 'DF-BF002 · 소고기 100% · 단단·오래 씹는',
       shortDesc: '오래 씹으며 스트레스 해소',
-      image: 'assets/snack-sweetpotato-chew.png',
+      image: 'assets/wali-beef-detail.png',
+      realPhoto: 'assets/snacks/snack-beef-chew.jpg',
       waliId: 'beef',
       priceSampler: 5400,
       priceFull: 13900,
@@ -248,7 +254,8 @@
       texture: '바삭 식감',
       shortMeta: 'DF-SM001 · 연어 100% · 바삭',
       shortDesc: '고소한 연어 향이 바삭!',
-      image: 'assets/snack-sweetpotato-chip.png',
+      image: 'assets/wali-salmon.png',
+      realPhoto: 'assets/snacks/snack-salmon-cube.jpg',
       waliId: 'salmon',
       priceSampler: 5200,
       priceFull: 13500,
@@ -263,7 +270,8 @@
       texture: '오독·질깃 식감',
       shortMeta: 'DF-SM002 · 연어 100% · 오독·질깃',
       shortDesc: '오독오독 고소한 연어껍질',
-      image: 'assets/snack-sweetpotato-chew.png',
+      image: 'assets/wali-salmon-detail.png',
+      realPhoto: 'assets/snacks/snack-salmon-stick.jpg',
       waliId: 'salmon',
       priceSampler: 5200,
       priceFull: 13500,
@@ -279,7 +287,8 @@
       texture: '바삭 식감',
       shortMeta: 'DF-PL001 · 황태 100% · 바삭',
       shortDesc: '담백하고 바삭한 황태 큐브',
-      image: 'assets/snack-sweetpotato-chip.png',
+      image: 'assets/wali-pollack.png',
+      realPhoto: 'assets/snacks/snack-pollack-cube.jpg',
       waliId: 'pollack',
       priceSampler: 4900,
       priceFull: 12900,
@@ -294,7 +303,8 @@
       texture: '쫄깃·찢어먹는 식감',
       shortMeta: 'DF-PL002 · 황태 100% · 쫄깃·찢어먹는',
       shortDesc: '결대로 찢어먹는 고소한 황태',
-      image: 'assets/snack-sweetpotato-chew.png',
+      image: 'assets/wali-pollack-detail.png',
+      realPhoto: 'assets/snacks/snack-pollack-stick.jpg',
       waliId: 'pollack',
       priceSampler: 4900,
       priceFull: 12900,
@@ -310,7 +320,8 @@
       texture: '쫄깃 식감',
       shortMeta: 'DF-SP001 · 고구마 100% · 쫄깃',
       shortDesc: '달콤하고 쫄깃한 고구마 스틱',
-      image: 'assets/snack-sweetpotato-chew.png',
+      image: 'assets/wali-sweetpotato.png',
+      realPhoto: 'assets/snacks/snack-sweetpotato-stick.jpg',
       waliId: 'sweetpotato',
       priceSampler: 4900,
       priceFull: 11900,
@@ -325,7 +336,8 @@
       texture: '바삭·오독 식감',
       shortMeta: 'DF-SP002 · 고구마 100% · 바삭·오독',
       shortDesc: '3초 킁킁 후 남김없이!',
-      image: 'assets/snack-sweetpotato-chip.png',
+      image: 'assets/wali-sweetpotato-detail.png',
+      realPhoto: 'assets/snacks/snack-sweetpotato-chip.jpg',
       waliId: 'sweetpotato',
       priceSampler: 4900,
       priceFull: 11900,
@@ -384,6 +396,15 @@
                 w.image = def.image;
                 w.avatar = def.avatar;
                 if (def.detailImage) w.detailImage = def.detailImage;
+              }
+            });
+          }
+          if (Array.isArray(parsed.snacks)) {
+            parsed.snacks.forEach(s => {
+              const def = DEFAULT_SNACKS.find(d => d.id === s.id);
+              if (def) {
+                s.image = def.image;
+                s.realPhoto = def.realPhoto;
               }
             });
           }
