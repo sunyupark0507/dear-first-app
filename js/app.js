@@ -1981,7 +1981,7 @@
     const prefBarCls = pref.hasWarning ? 'pref-bar-fill--danger' : (pref.scorePct >= 80 ? '' : 'pref-bar-fill--blue');
 
     screenRoot.innerHTML = `
-      <div class="screen-body screen-body--tight">
+      <div class="screen-body screen-body--tight screen-body--snack-detail">
         <div class="top-bar">
           <button type="button" class="circle-btn circle-btn--cream" id="snackBackBtn">${ARROW_L}</button>
           <h1 class="top-bar__title">간식 상세</h1>
@@ -1992,12 +1992,14 @@
         </div>
 
         <div class="snack-hero-card">
-          <button type="button" class="circle-btn circle-btn--white circle-btn--heart snack-hero-like ${snack.liked ? 'is-liked' : 'is-unliked'}" id="snackLikeBtn" aria-label="찜하기">
-            <img src="assets/icon-heart.png" alt="" />
-          </button>
-          <button type="button" class="snack-hero-circle snack-hero-circle--btn" id="snackHeroPhotoBtn" aria-label="실물 패키지 사진 크게 보기">
-            <img src="${snack.realPhoto || snack.image}" alt="${escapeHtml(snack.name)}" />
-          </button>
+          <div class="snack-hero-photo-wrap">
+            <button type="button" class="snack-hero-photo-btn" id="snackHeroPhotoBtn" aria-label="실물 패키지 사진 크게 보기">
+              <img src="${snack.realPhoto || snack.image}" alt="${escapeHtml(snack.name)}" />
+            </button>
+            <button type="button" class="circle-btn circle-btn--white circle-btn--heart snack-hero-like ${snack.liked ? 'is-liked' : 'is-unliked'}" id="snackLikeBtn" aria-label="찜하기">
+              <img src="assets/icon-heart.png" alt="" />
+            </button>
+          </div>
           <h2 class="display-title snack-hero-name">${escapeHtml(snack.name)}</h2>
           <div class="snack-tags">
             <span class="pill pill--yellow pill--sm">${escapeHtml(snack.ingredient)}</span>
@@ -2043,9 +2045,11 @@
           ${logsHtml}
         </div>
 
-        <div class="cta-row-2">
-          <button type="button" class="cta-btn cta-btn--cream" id="snackReorderBtn">${logs.length > 0 ? '다시 구매하기' : '구매하기'}</button>
-          <button type="button" class="cta-btn cta-btn--yellow" id="snackAddLogBtn">${PLUS_SM}반응 기록하기</button>
+        <div class="snack-detail-sticky-cta">
+          <div class="cta-row-2">
+            <button type="button" class="cta-btn cta-btn--cream" id="snackReorderBtn">${logs.length > 0 ? '다시 구매하기' : '구매하기'}</button>
+            <button type="button" class="cta-btn cta-btn--yellow" id="snackAddLogBtn">${PLUS_SM}반응 기록하기</button>
+          </div>
         </div>
       </div>
     `;

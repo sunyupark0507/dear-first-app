@@ -1969,71 +1969,82 @@ img {
   justify-content: center;
 }
 
+.screen-body--snack-detail {
+  padding-bottom: 0;
+}
+
 .snack-hero-card {
   position: relative;
   background: var(--bg-cream);
-  border-radius: 28px;
-  padding: 20px 20px 18px;
+  border-radius: 26px;
+  padding: 12px 12px 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
 }
 
-.snack-hero-like {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-}
-
-.snack-hero-circle {
+.snack-hero-photo-wrap {
   position: relative;
-  width: 172px;
-  height: 172px;
-  border-radius: 16px;
-  background: var(--bg-white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 100%;
+}
+
+.snack-hero-photo-btn {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
   overflow: hidden;
-  border: none;
+  display: block;
   padding: 0;
-}
-
-.snack-hero-circle--btn {
+  border: none;
+  background: var(--bg-white);
   cursor: pointer;
-  overflow: hidden;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.18s ease;
 }
 
-.snack-hero-circle--btn:active {
-  transform: scale(0.96);
+.snack-hero-photo-btn:active {
+  transform: scale(0.985);
 }
 
-.snack-hero-circle img {
+.snack-hero-photo-btn img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 46%;
   display: block;
 }
 
-.snack-hero-photo-hint {
+.snack-hero-like {
   position: absolute;
-  left: 50%;
-  bottom: -6px;
-  transform: translateX(-50%);
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--ink-navy, #1B2A43);
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: 0 4px 10px rgba(27, 42, 67, 0.22);
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  box-shadow: 0 4px 12px rgba(27, 42, 67, 0.14);
 }
 
 .snack-hero-name {
   font-size: 22px;
+  margin-top: 4px;
+}
+
+.snack-detail-sticky-cta {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin: auto -22px 0;
+  padding: 46px 22px max(22px, calc(env(safe-area-inset-bottom) + 16px));
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 1) 46%,
+    rgba(255, 255, 255, 0.92) 68%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.snack-detail-sticky-cta .cta-row-2 {
+  margin: 0;
+  pointer-events: auto;
 }
 
 .snack-tags {
