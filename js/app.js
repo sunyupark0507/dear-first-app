@@ -2387,10 +2387,6 @@
                       <dt>추천 대상</dt>
                       <dd>${escapeHtml(spec.recommend)}</dd>
                     </div>
-                    <div class="snack-spec-row">
-                      <dt>기록 연동</dt>
-                      <dd>파우치 후면 고유 QR 스캔 → BITE ARCHIVE 취향 도감·리포트 자동 연동</dd>
-                    </div>
                   </dl>
                 </div>
                 ${spec.highlights.length > 0 ? `
