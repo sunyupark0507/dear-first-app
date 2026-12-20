@@ -2487,7 +2487,7 @@
               <div class="log-row-card__thumb"><img src="${snack.image}" alt="" /></div>
               <div class="log-row-card__info">
                 <p class="log-row-card__title">20g 샘플러 (첫 입 테스트용)</p>
-                <p class="log-row-card__sub">RE:BITE -25% 적용 가능</p>
+                <p class="log-row-card__sub">부담 없는 소분 첫 입 체험용</p>
               </div>
               <span class="price-text" style="font-size:13.5px;">${formatWon(snack.priceSampler || 4900)}</span>
             </button>
@@ -2508,13 +2508,13 @@
           container.querySelector('#optSampler').addEventListener('click', () => { pickedSize = 'sampler'; renderBuySheet(); });
           container.querySelector('#optFull').addEventListener('click', () => { pickedSize = 'full'; renderBuySheet(); });
           container.querySelector('#addToCartSheetBtn').addEventListener('click', () => {
-            Store.addToCart({ snackId: snack.id, sizeType: pickedSize, qty: 1, rebite: pickedSize === 'sampler' });
+            Store.addToCart({ snackId: snack.id, sizeType: pickedSize, qty: 1 });
             closeSheet();
             render();
             showToast('장바구니에 담았어요!');
           });
           container.querySelector('#buyNowSheetBtn').addEventListener('click', () => {
-            Store.addToCart({ snackId: snack.id, sizeType: pickedSize, qty: 1, rebite: pickedSize === 'sampler' });
+            Store.addToCart({ snackId: snack.id, sizeType: pickedSize, qty: 1 });
             closeSheet();
             navigate('cart');
           });
@@ -2839,7 +2839,6 @@
                 <div class="log-row-card__info">
                   <p class="log-row-card__title" style="font-size:13.5px;">${escapeHtml(snack.name)}</p>
                   <p class="log-row-card__sub">${escapeHtml(item.optionLabel)}</p>
-                  ${item.rebite ? `<span class="pill pill--yellow pill--xs" style="margin-top:4px;">RE:BITE -25%</span>` : ''}
                 </div>
                 <button type="button" style="font-size:12px; color:var(--ink-45); padding:4px;" data-cart-remove="${item.id}" aria-label="삭제">✕</button>
               </div>

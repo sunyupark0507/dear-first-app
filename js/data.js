@@ -735,7 +735,7 @@
       return state.cart.reduce((sum, item) => sum + item.qty, 0);
     },
 
-    addToCart({ snackId, sizeType = 'sampler', qty = 1, rebite = false }) {
+    addToCart({ snackId, sizeType = 'sampler', qty = 1 }) {
       const snack = this.getSnack(snackId);
       if (!snack) return;
       const isFull = sizeType === 'full';
@@ -753,7 +753,6 @@
           optionLabel,
           unitPrice,
           qty,
-          rebite,
           selected: true
         });
       }
