@@ -112,7 +112,8 @@
   const WARN_ICON = `<svg class="icon-svg icon-svg--warn" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.75L14.5 13.25H1.5L8 1.75Z" fill="#E53935" stroke="#E53935" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 6.2V9.3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.4" r="0.9" fill="#FFFFFF"/></svg>`;
   const MED_CROSS_ICON = `<svg class="icon-svg icon-svg--cross" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="6" y="1.5" width="4" height="13" rx="1.4" fill="#D32F2F"/><rect x="1.5" y="6" width="13" height="4" rx="1.4" fill="#D32F2F"/></svg>`;
   const VET_ICON = `<svg class="icon-svg icon-svg--vet" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" fill="#D32F2F"/><rect x="6.75" y="4" width="2.5" height="8" rx="0.8" fill="#FFFFFF"/><rect x="4" y="6.75" width="8" height="2.5" rx="0.8" fill="#FFFFFF"/></svg>`;
-  const PET_ICON = `<svg class="icon-svg icon-svg--pet" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="7.5" cy="8.5" r="2.1" fill="#1F2A44"/><circle cx="16.5" cy="8.5" r="2.1" fill="#1F2A44"/><circle cx="10.5" cy="6" r="2" fill="#1F2A44"/><circle cx="13.5" cy="6" r="2" fill="#1F2A44"/><path d="M12 10.5C9.2 10.5 7 12.8 7 15.2C7 17.2 8.5 18.5 10.4 18.5C11.1 18.5 11.6 18.2 12 18.2C12.4 18.2 12.9 18.5 13.6 18.5C15.5 18.5 17 17.2 17 15.2C17 12.8 14.8 10.5 12 10.5Z" fill="#1F2A44"/></svg>`;
+  const DEFAULT_PET_AVATAR = 'assets/app-icon-192.png?v=9';
+  const PET_ICON = `<img class="pet-avatar-btn__img" src="${DEFAULT_PET_AVATAR}" alt="왈이 기본 프로필" />`;
   const CAMERA_SM_ICON = `<svg class="icon-svg" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.2 5.2C2.2 4.3 2.9 3.6 3.8 3.6H5.1L5.9 2.4C6.1 2.1 6.5 1.9 6.9 1.9H9.1C9.5 1.9 9.9 2.1 10.1 2.4L10.9 3.6H12.2C13.1 3.6 13.8 4.3 13.8 5.2V11.8C13.8 12.7 13.1 13.4 12.2 13.4H3.8C2.9 13.4 2.2 12.7 2.2 11.8V5.2Z" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8.4" r="2.2" stroke="currentColor" stroke-width="1.4"/></svg>`;
   const EDIT_SM_ICON = `<svg class="icon-svg" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M11.2 2.4L13.6 4.8L5.6 12.8L2.6 13.4L3.2 10.4L11.2 2.4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 
@@ -404,7 +405,7 @@
             <div class="top-actions">
               ${renderCartIconBtn('homeCartBtn')}
               <button type="button" class="pill pill--cream" id="homeQrBtn">QR 스캔</button>
-              <button type="button" class="pill pill--yellow pet-pill-btn" id="homePetBtn">${pet.avatar ? `<img class="pet-pill-avatar" src="${pet.avatar}" alt="" />` : ''}<span>${escapeHtml(pet.name)} ▾</span></button>
+              <button type="button" class="pill pill--yellow pet-pill-btn" id="homePetBtn"><img class="pet-pill-avatar" src="${pet.avatar || DEFAULT_PET_AVATAR}" alt="" /><span>${escapeHtml(pet.name)} ▾</span></button>
             </div>
           </div>
 
