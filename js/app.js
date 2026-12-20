@@ -533,6 +533,7 @@
               <span>${p.avatar ? '사진 변경' : '사진 등록'}</span>
             </label>
             ${p.avatar ? `<button type="button" class="pet-photo-reset-btn" data-reset-pet-photo="${p.id}">기본으로</button>` : ''}
+            ${state.pets.length > 1 ? `<button type="button" class="pet-delete-btn" data-delete-pet="${p.id}">삭제</button>` : ''}
           </div>
         </div>
       </div>
@@ -586,6 +587,11 @@
           showToast('기본 프로필 아이콘으로 변경했어요.');
         });
       });
+      container.querySelectorAll('[data-delete-pet]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openPetDeleteConfirmSheet(btn.dataset.deletePet);
+        });
+      });
       container.querySelector('#addPetSubmitBtn').addEventListener('click', () => {
         const val = container.querySelector('#newPetNameInput').value.trim();
         if (!val) return showToast('반려견 이름을 입력해 주세요.');
@@ -596,6 +602,37 @@
       });
       container.querySelector('#resetDemoBtn').addEventListener('click', () => {
         Store.resetDemo();
+      });
+    });
+  }
+
+  function openPetDeleteConfirmSheet(petId) {
+    const state = Store.getState();
+    if (state.pets.length <= 1) {
+      showToast('최소 1마리의 반려견 프로필이 필요해요.');
+      return;
+    }
+    const pet = state.pets.find(p => p.id === petId);
+    if (!pet) return openPetSheet();
+
+    openSheet(`
+      <h3 class="sheet-title">프로필을 삭제할까요?</h3>
+      <p class="sheet-sub"><strong>${escapeHtml(pet.name)}</strong> 프로필을 목록에서 삭제합니다. 삭제 후에는 되돌릴 수 없어요.</p>
+      <div class="cta-row-2" style="margin-top:16px;">
+        <button type="button" class="cta-btn cta-btn--cream" id="cancelDeletePetBtn">취소</button>
+        <button type="button" class="cta-btn cta-btn--danger" id="confirmDeletePetBtn">삭제하기</button>
+      </div>
+    `, container => {
+      container.querySelector('#cancelDeletePetBtn').addEventListener('click', openPetSheet);
+      container.querySelector('#confirmDeletePetBtn').addEventListener('click', () => {
+        const res = Store.deletePet(petId);
+        if (!res.ok) {
+          showToast(res.reason === 'last' ? '최소 1마리의 반려견 프로필이 필요해요.' : '프로필을 찾을 수 없어요.');
+          return openPetSheet();
+        }
+        render();
+        openPetSheet();
+        showToast(`${res.removed.name} 프로필을 삭제했어요.`);
       });
     });
   }
@@ -642,6 +679,7 @@
         <button type="button" class="cta-btn cta-btn--cream" id="cancelPetEditBtn">돌아가기</button>
         <button type="button" class="primary-cta" id="savePetEditBtn">저장하기</button>
       </div>
+      ${Store.getState().pets.length > 1 ? `<button type="button" class="pet-edit-delete-link" id="deletePetFromEditBtn">이 프로필 삭제하기</button>` : ''}
     `, container => {
       const nameInput = container.querySelector('#editPetName');
       const breedInput = container.querySelector('#editPetBreed');
@@ -665,6 +703,10 @@
 
       container.querySelector('#savePetEditBtn').addEventListener('click', submitEdit);
       container.querySelector('#cancelPetEditBtn').addEventListener('click', openPetSheet);
+      const delFromEditBtn = container.querySelector('#deletePetFromEditBtn');
+      if (delFromEditBtn) {
+        delFromEditBtn.addEventListener('click', () => openPetDeleteConfirmSheet(petId));
+      }
       [nameInput, breedInput, weightInput].forEach(el => {
         el.addEventListener('keydown', e => {
           if (e.key === 'Enter') {

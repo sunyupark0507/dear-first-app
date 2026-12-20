@@ -568,6 +568,22 @@
       return true;
     },
 
+    deletePet(petId) {
+      if (state.pets.length <= 1) {
+        return { ok: false, reason: 'last' };
+      }
+      const idx = state.pets.findIndex(item => item.id === petId);
+      if (idx === -1) {
+        return { ok: false, reason: 'not_found' };
+      }
+      const [removed] = state.pets.splice(idx, 1);
+      if (state.activePetId === petId) {
+        state.activePetId = state.pets[0].id;
+      }
+      saveState();
+      return { ok: true, removed };
+    },
+
     getWalis() {
       return state.walis;
     },
