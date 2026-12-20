@@ -2381,7 +2381,7 @@
                     </div>
                     <div class="snack-spec-row">
                       <dt>중량 · 식감</dt>
-                      <dd>${escapeHtml(spec.weightTexture)}</dd>
+                      <dd>${escapeHtml(spec.weightTexture).replace(' · ', ' ·<br />')}</dd>
                     </div>
                     <div class="snack-spec-row">
                       <dt>추천 대상</dt>
