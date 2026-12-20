@@ -2131,6 +2131,141 @@
   // --------------------------------------------------------------------------
   // 06 SNACK DETAIL SCREEN
   // --------------------------------------------------------------------------
+  const SNACK_DETAIL_SPECS = {
+    'DF-CB001': {
+      ingredients: '국내산 무항생제 닭가슴살 100%',
+      originMethod: '국내산 (HACCP 인증 시설) · 영하 40℃ 동결건조 공법',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 바삭',
+      recommend: '고단백·저지방 식단 관리견 · 음수량 보충이 필요한 아이',
+      highlights: [
+        { tag: 'POINT 01 · 고단백 저지방', title: '부담 없는 데일리 단백질', desc: '지방을 꼼꼼히 제거해 체중 관리 중인 반려견도 부담 없이 즐길 수 있습니다.' },
+        { tag: 'POINT 02 · 2-WAY 급여', title: '바삭하게 또는 물에 불려 급여', desc: '물을 잘 안 마시는 아이에게 미지근한 물에 불려 음수량 보충 간식으로 활용해 보세요.' },
+        { tag: 'POINT 03 · 100% 단일 원료', title: '무첨가·무보존제 원물 그대로', desc: '일련번호 DF-CB001 QR 스캔으로 꼬꼬왈이 도감에 바로 기록됩니다.' }
+      ]
+    },
+    'DF-CB002': {
+      ingredients: '국내산 무항생제 닭가슴살 100%',
+      originMethod: '국내산 (HACCP 인증 시설) · 저온 열풍 건조 공법',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 쫄깃',
+      recommend: '쫄깃한 씹는 식감을 좋아하는 반려견 · 산책 보상용',
+      highlights: [
+        { tag: 'POINT 01 · 담백한 육향', title: '국내산 닭가슴살 100% 슬라이스', desc: '별도 시즈닝이나 첨가물 없이 원물 본연의 고소한 풍미를 살렸습니다.' },
+        { tag: 'POINT 02 · 쫄깃한 식감', title: '저온 건조로 살린 쫄깃한 결', desc: '너무 딱딱하지 않아 소형견부터 대형견까지 즐겁게 씹을 수 있어요.' },
+        { tag: 'POINT 03 · 훈련 활용', title: '손으로 간편하게 찢어 급여', desc: '원하는 크기로 나누어 산책·노즈워크 보상 간식으로 활용해 보세요.' }
+      ]
+    },
+    'DF-DM001': {
+      ingredients: '국내산 오리안심 100%',
+      originMethod: '국내산 (HACCP 인증 시설) · 영하 40℃ 동결건조 공법',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 바삭',
+      recommend: '닭고기 민감견 · 불포화지방산 단백질 보충이 필요한 아이',
+      highlights: [
+        { tag: 'POINT 01 · 저자극 육류', title: '오리안심 100% 단일 원료', desc: '닭고기에 민감한 아이도 부담 없이 시도할 수 있는 저알러지 육류 단백질입니다.' },
+        { tag: 'POINT 02 · 영양 보존', title: '동결건조로 지킨 풍미와 영양', desc: '열 손실을 최소화해 원물 본연의 향과 영양을 그대로 담았습니다.' },
+        { tag: 'POINT 03 · 사료 토핑', title: '부숴서 급여하는 입맛 돋움 토핑', desc: '사료를 잘 안 먹는 날 손으로 가볍게 부숴 뿌려주면 기호성이 올라갑니다.' }
+      ]
+    },
+    'DF-DM002': {
+      ingredients: '국내산 오리안심 100% (무첨가 · 무보존제)',
+      originMethod: '국내산 (HACCP 인증 시설) · 저온 스팀 반건조 공법',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 말랑·촉촉',
+      recommend: '유치기 퍼피 · 치아가 약한 노령견 · 부드러운 식감 선호견',
+      highlights: [
+        { tag: 'POINT 01 · 저자극 단백질', title: '오리안심 100% 단일 원료', desc: '부드러운 안심 부위만 사용해 소화 부담이 적습니다.' },
+        { tag: 'POINT 02 · 스팀 반건조', title: '말랑하고 촉촉한 결', desc: '과도하게 건조하지 않아 원물 본연의 육향과 부드러운 식감을 유지했습니다.' },
+        { tag: 'POINT 03 · 훈련 활용', title: '손으로 쉽게 나누어 급여', desc: '산책·노즈워크·기본 훈련 시 원하는 크기로 간편하게 나누어 급여해 보세요.' }
+      ]
+    },
+    'DF-BF001': {
+      ingredients: '소고기 우둔살 100% (무첨가)',
+      originMethod: '호주산 · 국내 제조 (HACCP 인증) · 저온 열풍 건조 공법',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 쫄깃',
+      recommend: '활발한 성견 · 진한 육향을 좋아하는 입맛 까다로운 아이',
+      highlights: [
+        { tag: 'POINT 01 · 저지방 우둔살', title: '소고기 우둔살 100% 원물', desc: '지방을 꼼꼼히 제거해 담백하고 건강한 에너지를 채워줍니다.' },
+        { tag: 'POINT 02 · 진한 기호성', title: '깊고 진한 소고기 육향', desc: '편식이 심한 반려견의 입맛을 돋우는 데일리 보양 간식입니다.' },
+        { tag: 'POINT 03 · 쫄깃한 식감', title: '한 입씩 씹는 즐거움', desc: '적당한 탄력으로 씹는 만족감을 높였습니다.' }
+      ]
+    },
+    'DF-BF002': {
+      ingredients: '소고기 힘줄(아킬레스) 100%',
+      originMethod: '호주산 · 국내 제조 (HACCP 인증) · 저온 장기 건조 공법',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 단단·오래 씹는',
+      recommend: '씹는 욕구가 강한 반려견 · 치석 케어·스트레스 해소가 필요한 아이',
+      highlights: [
+        { tag: 'POINT 01 · 천연 콜라겐', title: '소고기 아킬레스 힘줄 100%', desc: '표백제나 경화제 없이 원물 그대로 안전하게 건조했습니다.' },
+        { tag: 'POINT 02 · 오래 씹는 츄', title: '스트레스 해소 & 치석 케어', desc: '오래 씹는 활동을 통해 구강 위생과 에너지 발산에 도움을 줍니다.' },
+        { tag: 'POINT 03 · 안전한 급여', title: '보호자 관찰 하에 급여 권장', desc: '작아진 끝부분은 삼키지 않도록 확인해 주세요.' }
+      ]
+    },
+    'DF-SM001': {
+      ingredients: '노르웨이산 생연어 100% (무첨가)',
+      originMethod: '노르웨이산 · 국내 제조 · 영하 40℃ 동결건조 공법',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 바삭',
+      recommend: '피부·모질 관리가 필요한 반려견 · 육류 알러지견',
+      highlights: [
+        { tag: 'POINT 01 · 노르웨이 생연어', title: '풍부한 오메가3 & 아스타잔틴', desc: '건조한 피부와 윤기 있는 피모 케어에 도움을 줍니다.' },
+        { tag: 'POINT 02 · 육류 대체 단백질', title: '어류 100% 단일 원료', desc: '육류 단백질에 민감한 반려견의 첫 어류 간식으로 추천합니다.' },
+        { tag: 'POINT 03 · 1cm 한 입 큐브', title: '사료 토핑으로도 딱 좋은 크기', desc: '바삭한 식감 그대로 급여하거나 사료 위에 토핑해 보세요.' }
+      ]
+    },
+    'DF-SM002': {
+      ingredients: '노르웨이산 연어껍질 100%',
+      originMethod: '노르웨이산 · 국내 제조 · 저온 열풍 건조 공법',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 오독·질깃',
+      recommend: '피모·관절 케어견 · 오독한 스틱형 츄를 좋아하는 아이',
+      highlights: [
+        { tag: 'POINT 01 · 마린 콜라겐', title: '연어껍질 100% 천연 츄', desc: '오메가3와 마린 콜라겐이 풍부해 피부·모질 건강에 도움을 줍니다.' },
+        { tag: 'POINT 02 · 오독·질깃 식감', title: '씹는 재미가 살아있는 스틱형', desc: '오래 씹을 수 있어 치석 관리 간식으로도 인기입니다.' },
+        { tag: 'POINT 03 · 무첨가 건조', title: '비린내를 줄인 깔끔한 저온 건조', desc: '첨가물 없이 고소한 연어 향만 남겼습니다.' }
+      ]
+    },
+    'DF-PL001': {
+      ingredients: '무염 황태 100% (염분 제거 공정 완료)',
+      originMethod: '러시아산 원물 · 국내 염분제거 및 동결건조 공법',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 바삭',
+      recommend: '산책 후 보양 · 기력 회복 · 저지방 식단 관리견',
+      highlights: [
+        { tag: 'POINT 01 · 철저한 염분 제거', title: '안심 무염 황태 100%', desc: '반려견 신장에 부담 없는 무염 공정으로 매일 급여해도 안심됩니다.' },
+        { tag: 'POINT 02 · 고단백 저지방', title: '다이어트·시니어견 보양 간식', desc: '지방 함량이 낮고 아미노산이 풍부해 기력 회복에 좋습니다.' },
+        { tag: 'POINT 03 · 3-WAY 활용', title: '트릿 · 사료 토핑 · 황태국', desc: '따뜻한 물에 2분만 불리면 향긋한 황태 보양식이 완성됩니다.' }
+      ]
+    },
+    'DF-PL002': {
+      ingredients: '무염 황태 100% (가시·염분 제거)',
+      originMethod: '러시아산 원물 · 국내 제조 · 염분 제거 후 저온 건조',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 쫄깃·찢어먹는',
+      recommend: '결대로 찢어먹는 식감을 좋아하는 반려견 · 보양 간식',
+      highlights: [
+        { tag: 'POINT 01 · 가시·염분 제거', title: '안심하고 급여하는 무염 황태채', desc: '수작업 검수로 잔가시와 염분을 꼼꼼히 제거했습니다.' },
+        { tag: 'POINT 02 · 쫄깃한 결', title: '손으로 찢어 나누는 교감 간식', desc: '아이 크기에 맞춰 원하는 길이로 찢어 급여할 수 있어요.' },
+        { tag: 'POINT 03 · 고소한 풍미', title: '기호성 높은 천연 보양 간식', desc: '기력이 떨어졌을 때나 산책 후 보상으로 챙겨주세요.' }
+      ]
+    },
+    'DF-SP001': {
+      ingredients: '국내산 꿀고구마 100%',
+      originMethod: '국내산 (해남 · 여주) · 스팀 찜 후 저온 반건조 공법',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 쫄깃',
+      recommend: '쫄깃한 식감 선호견 · 배변 활동·장 건강 케어견',
+      highlights: [
+        { tag: 'POINT 01 · 국내산 꿀고구마', title: '설탕 무첨가 자연 그대로의 단맛', desc: '숙성 꿀고구마 본연의 은은한 단맛으로 기호성이 뛰어납니다.' },
+        { tag: 'POINT 02 · 쫄깃한 스틱형', title: '손에 묻지 않는 깔끔한 반건조', desc: '산책이나 이동 중에도 간편하게 급여할 수 있어요.' },
+        { tag: 'POINT 03 · 장 건강 케어', title: '풍부한 식이섬유와 베타카로틴', desc: '건강한 배변 리듬 유지에 도움을 줍니다.' }
+      ]
+    },
+    'DF-SP002': {
+      ingredients: '국내산 꿀고구마 100% (무첨가 · 무방부제)',
+      originMethod: '국내산 (해남 · 여주) · 저온 열풍 건조 (48시간)',
+      weightTexture: '20g (FIRST BITE) / 80g (DAILY BITE) · 바삭·오독',
+      recommend: '육류 알러지 탐색견 · 바삭한 식감을 좋아하는 소·중·대형견',
+      highlights: [
+        { tag: 'POINT 01 · 원물 100%', title: '국내산 꿀고구마 단일 원료', desc: '육류 알러지 걱정 없이 안심하고 급여할 수 있는 100% 식물성 간식입니다.' },
+        { tag: 'POINT 02 · 바삭·오독 식감', title: '한 입 크기로 손쉽게 쪼개지는 칩', desc: '바삭하고 가벼운 식감으로 훈련용 보상 간식으로도 좋습니다.' },
+        { tag: 'POINT 03 · 장 건강 케어', title: '풍부한 식이섬유', desc: '일상 속 건강한 배변 활동에 도움을 줍니다.' }
+      ]
+    }
+  };
+
   function renderSnackDetail() {
     const snack = Store.getSnack(ui.activeSnackId);
     const wali = Store.getWali(snack.waliId);
@@ -2218,6 +2353,68 @@
           ${logsHtml}
         </div>
 
+        ${(() => {
+          const spec = SNACK_DETAIL_SPECS[snack.code] || {
+            ingredients: snack.ingredient || '100% 단일 원료',
+            originMethod: '국내산 · 저온 건조 공법',
+            weightTexture: `20g / 80g · ${snack.texture || '단일 원료'}`,
+            recommend: '첫 취향 탐색 중인 모든 반려견',
+            highlights: []
+          };
+          return `
+            <div class="snack-spec-card" id="snackSpecCard">
+              <button type="button" class="snack-spec-toggle" id="snackSpecToggleBtn" aria-expanded="false">
+                <span class="snack-spec-toggle__label">상세 정보 더보기</span>
+                <span class="snack-spec-toggle__chev" aria-hidden="true">▾</span>
+              </button>
+              <div class="snack-spec-body" id="snackSpecBody" hidden>
+                <div class="snack-spec-section">
+                  <p class="snack-spec-heading">PRODUCT SPECIFICATIONS</p>
+                  <dl class="snack-spec-table">
+                    <div class="snack-spec-row">
+                      <dt>원재료 구성</dt>
+                      <dd>${escapeHtml(spec.ingredients)}</dd>
+                    </div>
+                    <div class="snack-spec-row">
+                      <dt>원산지 · 공법</dt>
+                      <dd>${escapeHtml(spec.originMethod)}</dd>
+                    </div>
+                    <div class="snack-spec-row">
+                      <dt>중량 · 식감</dt>
+                      <dd>${escapeHtml(spec.weightTexture)}</dd>
+                    </div>
+                    <div class="snack-spec-row">
+                      <dt>추천 대상</dt>
+                      <dd>${escapeHtml(spec.recommend)}</dd>
+                    </div>
+                    <div class="snack-spec-row">
+                      <dt>기록 연동</dt>
+                      <dd>파우치 후면 고유 QR 스캔 → BITE ARCHIVE 취향 도감·리포트 자동 연동</dd>
+                    </div>
+                  </dl>
+                </div>
+                ${spec.highlights.length > 0 ? `
+                  <div class="snack-spec-section">
+                    <p class="snack-spec-heading">WHY THIS TREAT</p>
+                    <div class="snack-hl-list">
+                      ${spec.highlights.map((h, i) => `
+                        <div class="snack-hl-row">
+                          <span class="snack-hl-num">0${i + 1}</span>
+                          <div class="snack-hl-text">
+                            <span class="snack-hl-tag">${escapeHtml(h.tag)}</span>
+                            <h4 class="snack-hl-title">${escapeHtml(h.title)}</h4>
+                            <p class="snack-hl-desc">${escapeHtml(h.desc)}</p>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        })()}
+
         <div class="snack-detail-sticky-cta">
           <div class="cta-row-2">
             <button type="button" class="cta-btn cta-btn--cream" id="snackReorderBtn">${logs.length > 0 ? '다시 구매하기' : '구매하기'}</button>
@@ -2244,6 +2441,19 @@
     if (snackHeroPhotoBtn) {
       snackHeroPhotoBtn.addEventListener('click', () => {
         openPhotoPreview(snack.realPhoto || snack.image, `${snack.name} · 실물 패키지`);
+      });
+    }
+
+    const snackSpecToggleBtn = document.getElementById('snackSpecToggleBtn');
+    const snackSpecBody = document.getElementById('snackSpecBody');
+    if (snackSpecToggleBtn && snackSpecBody) {
+      snackSpecToggleBtn.addEventListener('click', () => {
+        const isOpen = !snackSpecBody.hidden;
+        snackSpecBody.hidden = isOpen;
+        snackSpecToggleBtn.classList.toggle('is-open', !isOpen);
+        snackSpecToggleBtn.setAttribute('aria-expanded', String(!isOpen));
+        const lbl = snackSpecToggleBtn.querySelector('.snack-spec-toggle__label');
+        if (lbl) lbl.textContent = !isOpen ? '상세 정보 접기' : '상세 정보 더보기';
       });
     }
 
