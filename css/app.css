@@ -1292,6 +1292,30 @@ img {
   color: #ffffff;
 }
 
+.allergy-custom-input {
+  width: 100%;
+  background: #ffffff;
+  border: 1.5px solid rgba(229, 57, 53, 0.22);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.allergy-custom-input::placeholder {
+  color: rgba(31, 42, 68, 0.42);
+  font-weight: 500;
+}
+
+.allergy-custom-input:focus {
+  border-color: #e53935;
+  box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.1);
+}
+
 .first-aid-card {
   background: #ffffff;
   border-radius: 14px;

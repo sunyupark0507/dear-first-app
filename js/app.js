@@ -49,6 +49,7 @@
       attitude: '냄새 맡고 바로 먹음',
       safe: true,
       allergySymptom: '',
+      allergyCustom: '',
       memo: '',
       photo: null
     }
@@ -225,6 +226,7 @@
         attitude: '냄새 맡고 바로 먹음',
         safe: true,
         allergySymptom: '',
+      allergyCustom: '',
         memo: '',
         photo: null
       };
@@ -1198,7 +1200,8 @@
       '눈물/눈곱': '즉시 급여 중단 후 생리식염수를 적신 거즈로 눈가를 부드럽게 닦아주세요.',
       '거부 반응': '즉시 급여 중단 후 신선한 물을 주고 24시간 동안 컨디션을 관찰해 주세요.'
     };
-    const activeGuide = symptomGuides[f.allergySymptom] || symptomGuides['가려움/붉어짐'];
+    const defaultCustomGuide = '즉시 급여를 중단하고 증상이 나타난 부위와 시간을 기록한 뒤 24시간 동안 경과를 관찰해 주세요.';
+    const activeGuide = symptomGuides[f.allergySymptom] || defaultCustomGuide;
 
     screenRoot.innerHTML = `
       <div class="screen-body screen-body--tight">
@@ -1270,6 +1273,13 @@
                 <button type="button" class="allergy-chip ${f.allergySymptom === sym ? 'is-selected' : ''}" data-symptom="${sym}">${sym}</button>
               `).join('')}
             </div>
+            <input
+              type="text"
+              class="allergy-custom-input"
+              id="recAllergyCustomInput"
+              value="${escapeHtml(f.allergyCustom || '')}"
+              placeholder="직접 입력 (예: 귀 긁음, 재채기, 묽은 변 등)"
+            />
             <div class="first-aid-card">
               <p class="first-aid-card__title">${MED_CROSS_ICON}<span>이상반응 대처 가이드</span></p>
               <ul class="first-aid-list">
@@ -1319,8 +1329,12 @@
 
     document.getElementById('recSafetyToggle').addEventListener('click', () => {
       ui.recordForm.safe = !ui.recordForm.safe;
-      if (ui.recordForm.safe) ui.recordForm.allergySymptom = '';
-      else if (!ui.recordForm.allergySymptom) ui.recordForm.allergySymptom = '가려움/붉어짐';
+      if (ui.recordForm.safe) {
+        ui.recordForm.allergySymptom = '';
+        ui.recordForm.allergyCustom = '';
+      } else if (!ui.recordForm.allergySymptom && !ui.recordForm.allergyCustom) {
+        ui.recordForm.allergySymptom = '가려움/붉어짐';
+      }
       render();
       if (!ui.recordForm.safe) {
         showToast('이상 반응 주의 원료로 기록됩니다');
@@ -1329,10 +1343,18 @@
 
     screenRoot.querySelectorAll('[data-symptom]').forEach(btn => {
       btn.addEventListener('click', () => {
-        ui.recordForm.allergySymptom = btn.dataset.symptom;
+        const sym = btn.dataset.symptom;
+        ui.recordForm.allergySymptom = ui.recordForm.allergySymptom === sym ? '' : sym;
         render();
       });
     });
+
+    const allergyCustomInput = document.getElementById('recAllergyCustomInput');
+    if (allergyCustomInput) {
+      allergyCustomInput.addEventListener('input', e => {
+        ui.recordForm.allergyCustom = e.target.value;
+      });
+    }
 
     document.getElementById('recMemoInput').addEventListener('input', e => {
       ui.recordForm.memo = e.target.value;
@@ -1351,7 +1373,10 @@
     });
 
     document.getElementById('recSaveBtn').addEventListener('click', () => {
-      const { unlockedWali } = Store.addLog(ui.recordForm);
+      const customSym = (ui.recordForm.allergyCustom || '').trim();
+      const combinedSymptom = [ui.recordForm.allergySymptom, customSym].filter(Boolean).join(' · ');
+      const payload = { ...ui.recordForm, allergySymptom: combinedSymptom };
+      const { unlockedWali } = Store.addLog(payload);
       ui.selectedDate = ui.recordForm.date;
       if (unlockedWali) {
         showWaliUnlockSheet(unlockedWali);
