@@ -12,6 +12,13 @@
   let facingMode = 'environment';
   let lastDecoded = '';
   let lastDecodedAt = 0;
+  let scanWarmupUntil = 0;
+  let pendingCode = '';
+  let pendingSince = 0;
+  let pendingLastSeen = 0;
+  const FOCUS_WARMUP_MS = 700;
+  const FOCUS_LOCK_MS = 600;
+  const FOCUS_GRACE_MS = 380;
   let onResultCallback = null;
   let onStateChangeCallback = null;
   let canvas = null;
@@ -102,6 +109,10 @@
     canvas = document.createElement('canvas');
     ctx = canvas.getContext('2d', { willReadFrequently: true });
     isScanning = true;
+    scanWarmupUntil = Date.now() + FOCUS_WARMUP_MS;
+    pendingCode = '';
+    pendingSince = 0;
+    pendingLastSeen = 0;
     emitState('live', '실시간 QR 인식 중...');
     loop();
     return true;
@@ -169,8 +180,29 @@
   function handleDecoded(rawText) {
     const now = Date.now();
     if (!rawText) return;
+    if (now < scanWarmupUntil) return;
     if (rawText === lastDecoded && now - lastDecodedAt < 2500) return;
 
+    // Require steady focus lock-in before finalizing recognition
+    if (rawText !== pendingCode) {
+      pendingCode = rawText;
+      pendingSince = now;
+      pendingLastSeen = now;
+      emitState('focusing', '포커스 맞추는 중...');
+      if (navigator.vibrate) {
+        try { navigator.vibrate(15); } catch (_) {}
+      }
+      return;
+    }
+
+    pendingLastSeen = now;
+    if (now - pendingSince < FOCUS_LOCK_MS) {
+      return;
+    }
+
+    pendingCode = '';
+    pendingSince = 0;
+    pendingLastSeen = 0;
     lastDecoded = rawText;
     lastDecodedAt = now;
 
@@ -240,6 +272,15 @@
       }
     }
 
+    if (pendingCode && Date.now() - pendingLastSeen > FOCUS_GRACE_MS) {
+      pendingCode = '';
+      pendingSince = 0;
+      pendingLastSeen = 0;
+      if (isScanning) {
+        emitState('live', '실시간 QR 인식 중...');
+      }
+    }
+
     if (isScanning) {
       rafId = requestAnimationFrame(loop);
     }
@@ -248,6 +289,9 @@
   function stop() {
     isScanning = false;
     isFlashOn = false;
+    pendingCode = '';
+    pendingSince = 0;
+    pendingLastSeen = 0;
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;

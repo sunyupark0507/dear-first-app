@@ -2566,6 +2566,10 @@
               <span class="qr-corner qr-corner--tr"></span>
               <span class="qr-corner qr-corner--bl"></span>
               <span class="qr-corner qr-corner--br"></span>
+              <div class="qr-focusing-badge" id="qrFocusingBadge">
+                <span class="qr-focus-ring" aria-hidden="true"></span>
+                <span class="qr-focus-label">포커스 맞추는 중...</span>
+              </div>
               <div class="qr-detected-badge" id="qrDetectedBadge">
                 <span class="qr-detected-check">✓</span>
                 <span class="qr-detected-label" id="qrDetectedLabel">QR 인식 완료!</span>
@@ -2612,18 +2616,23 @@
     const handleQRDetected = (rawText, snapshotUrl) => {
       QR.stop();
       const matched = Store.findSnackByQR(rawText);
+      viewfinder.classList.remove('is-focusing');
+      detectedLabel.textContent = matched ? `${matched.name} 인식 완료!` : 'QR 인식 완료!';
+      bottomStatus.textContent = '인식 완료 · 제품 정보를 불러오는 중...';
+
       if (snapshotUrl && freezeImg) {
         freezeImg.src = snapshotUrl;
-        detectedLabel.textContent = matched ? `${matched.name} 인식!` : 'QR 인식 완료!';
-        bottomStatus.textContent = '인식 완료 · 제품 정보를 불러오는 중...';
         viewfinder.classList.add('is-live', 'is-detected');
         setTimeout(() => {
           viewfinder.classList.remove('is-live', 'is-detected');
           openQRResultSheet(rawText);
-        }, 880);
+        }, 1650);
       } else {
-        viewfinder.classList.remove('is-live', 'is-detected');
-        openQRResultSheet(rawText);
+        viewfinder.classList.add('is-detected');
+        setTimeout(() => {
+          viewfinder.classList.remove('is-live', 'is-detected');
+          openQRResultSheet(rawText);
+        }, 950);
       }
     };
 
@@ -2632,14 +2641,18 @@
         onResult: handleQRDetected,
         onStateChange: (status, msg) => {
           if (status === 'live') {
+            viewfinder.classList.remove('is-focusing');
             viewfinder.classList.add('is-live');
             bottomStatus.textContent = '사각형 안에 패키지 QR을 맞춰주세요';
+          } else if (status === 'focusing') {
+            viewfinder.classList.add('is-live', 'is-focusing');
+            bottomStatus.textContent = 'QR 감지됨 · 포커스를 맞추고 있어요...';
           } else if (status === 'starting') {
-            viewfinder.classList.remove('is-live');
+            viewfinder.classList.remove('is-live', 'is-focusing');
             statusSub.textContent = msg;
             bottomStatus.textContent = msg;
           } else {
-            viewfinder.classList.remove('is-live');
+            viewfinder.classList.remove('is-live', 'is-focusing');
             statusSub.textContent = '카메라 연결 대기 중';
             bottomStatus.textContent = '카메라 미연결 · 아래 코드 입력 또는 사진 스캔';
             showToast(msg);
