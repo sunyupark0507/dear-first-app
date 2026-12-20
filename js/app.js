@@ -1349,14 +1349,90 @@
     });
   }
 
+  function getWaliTransformTheme(waliId) {
+    const map = {
+      sweetpotato: {
+        accent: '#7c568e',
+        icon: `<svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M18.8 5.2c2.8 1.5 3.6 5.2 2.1 8.8-1.4 3.4-5.1 6.7-9.6 8.3-1.8.6-3.7-.3-4.2-2.1-.9-3.1.8-7.4 3.4-10.7 2.2-2.8 5.8-5.6 8.3-4.3z" fill="#8b4f72" stroke="#1b2a43" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M14.2 7.5c2.2-1.8 4.4-2.5 5.4-1.5 1.1 1.1.4 3.5-1.3 5.5-1.2-1.4-2.6-2.9-4.1-4z" fill="#f7c948" stroke="#1b2a43" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M11.6 14.5l1.5 1.2M13.5 12.6l1.4 1.1" stroke="#1b2a43" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      duck: {
+        accent: '#d97c4a',
+        icon: `<svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M7.5 16.5c0-4.2 3.2-7.5 7.5-7.5 3.6 0 6.5 2.4 6.5 5.8 0 3.5-2.8 6.2-6.8 6.2-4.2 0-7.2-1.7-7.2-4.5z" fill="#f2a65a" stroke="#1b2a43" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M19.8 13.5l3.6-1.2-2.5 3.2" fill="#f47d42" stroke="#1b2a43" stroke-width="1.7" stroke-linejoin="round"/>
+          <circle cx="17.2" cy="12.8" r="1.2" fill="#1b2a43"/>
+        </svg>`
+      },
+      chicken: {
+        accent: '#e09a48',
+        icon: `<svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M15.8 7.2c3.5 0 6.2 2.6 6.2 5.9 0 3.3-2.9 5.8-6.4 5.8-1.4 0-2.7-.4-3.7-1.2l-3.4 2.8a2.1 2.1 0 1 1-2.6-3.2l3.2-2.7c-.2-.5-.3-1-.3-1.5 0-3.3 3.4-5.9 7-5.9z" fill="#f5c678" stroke="#1b2a43" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle cx="17.2" cy="11.8" r="1.1" fill="#ffffff"/>
+        </svg>`
+      },
+      salmon: {
+        accent: '#e87a54',
+        icon: `<svg viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="5.5" y="9" width="17" height="10" rx="5" fill="#f48a62" stroke="#1b2a43" stroke-width="1.9"/>
+          <path d="M10.5 9.5c.8 2.8.8 6.2 0 9M14.5 9.5c.8 2.8.8 6.2 0 9M18.5 9.5c.8 2.8.8 6.2 0 9" stroke="#fff7ec" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>`
+      },
+      beef: {
+        accent: '#9c5252',
+        icon: `<svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M7.2 15.6c-1.4-3.2.8-7.4 5.2-8.4 4.2-.9 8.7.9 9.6 4.4.9 3.6-1.8 7.5-6.2 8.4-4.1.9-7.4-1.5-8.6-4.4z" fill="#c96b5c" stroke="#1b2a43" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle cx="16.5" cy="12.8" r="2.2" fill="#faf4e8" stroke="#1b2a43" stroke-width="1.5"/>
+        </svg>`
+      },
+      pollack: {
+        accent: '#5d8fb8',
+        icon: `<svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M6.5 14c2.8-3.8 7.4-4.8 11.4-2.5l3.6-2.5v10l-3.6-2.5c-4 2.3-8.6 1.3-11.4-2.5z" fill="#a8cee8" stroke="#1b2a43" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle cx="10.8" cy="13.4" r="1.1" fill="#1b2a43"/>
+        </svg>`
+      }
+    };
+    return map[waliId] || map.sweetpotato;
+  }
+
   function showWaliUnlockSheet(wali) {
+    const theme = getWaliTransformTheme(wali.id);
+    const starSvg = (fill, stroke) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c.6 5.4 3.4 8.2 8.8 8.8-5.4.6-8.2 3.4-8.8 8.8-.6-5.4-3.4-8.2-8.8-8.8 5.4-.6 8.2-3.4 8.8-8.8z" fill="${fill}" ${stroke ? `stroke="${stroke}" stroke-width="1.1"` : ''}/></svg>`;
+    const stageMarkup = `
+      <div class="wali-transform-glow" aria-hidden="true"></div>
+      <svg class="wali-transform-rays" viewBox="0 0 280 156" aria-hidden="true">
+        <line x1="52" y1="45" x2="64" y2="54" />
+        <line x1="46" y1="78" x2="60" y2="79" />
+        <line x1="53" y1="112" x2="65" y2="104" />
+        <line x1="228" y1="45" x2="216" y2="54" />
+        <line x1="234" y1="78" x2="220" y2="79" />
+        <line x1="227" y1="112" x2="215" y2="104" />
+      </svg>
+      <span class="wali-pt wali-pt--star-lg" style="--tx:-96px; --ty:-32px; --rot:-14deg;" aria-hidden="true">${starSvg('#6ba4d9')}</span>
+      <span class="wali-pt wali-pt--star-sm" style="--tx:-68px; --ty:2px; --rot:10deg;" aria-hidden="true">${starSvg('#ffffff', 'rgba(27,42,67,0.16)')}</span>
+      <span class="wali-pt wali-pt--sq" style="--tx:-102px; --ty:28px; --rot:-22deg; background:${theme.accent};" aria-hidden="true"></span>
+      <span class="wali-pt wali-pt--dot" style="--tx:-74px; --ty:44px; background:#6ba4d9;" aria-hidden="true"></span>
+      <span class="wali-pt wali-pt--sq-sm" style="--tx:88px; --ty:-36px; --rot:24deg; background:#6ba4d9;" aria-hidden="true"></span>
+      <span class="wali-pt wali-pt--ring" style="--tx:72px; --ty:-8px;" aria-hidden="true"></span>
+      <span class="wali-pt wali-pt--star-lg" style="--tx:102px; --ty:16px; --rot:16deg;" aria-hidden="true">${starSvg(theme.accent)}</span>
+      <span class="wali-pt wali-pt--star-md" style="--tx:76px; --ty:40px; --rot:-12deg;" aria-hidden="true">${starSvg('#6ba4d9')}</span>
+      <span class="wali-pt wali-pt--food" style="--tx:-52px; --ty:-50px; --rot:-18deg;" aria-hidden="true">${theme.icon}</span>
+      <span class="wali-pt wali-pt--food" style="--tx:58px; --ty:46px; --rot:20deg;" aria-hidden="true">${theme.icon}</span>
+      <img class="wali-transform-base" src="assets/wali-basic.png" alt="" aria-hidden="true" />
+      <img class="wali-transform-result" src="${wali.image}" alt="${escapeHtml(wali.name)}" />
+    `;
+
     openSheet(`
       <div style="text-align:center; padding:8px 0 4px;">
         <span class="pill pill--yellow" style="margin-bottom:10px;">NEW WALI UNLOCKED!</span>
         <h3 class="sheet-title" style="font-size:22px;">${escapeHtml(wali.name)} 변신 완료!</h3>
         <p class="sheet-sub">${escapeHtml(wali.ingredient)} 첫 입을 기록해 새로운 왈이가 도감에 등록되었어요.</p>
-        <div style="background:var(--accent-yellow); border-radius:26px; padding:18px; margin:12px 0 16px; display:flex; justify-content:center;">
-          <img src="${wali.image}" alt="${escapeHtml(wali.name)}" style="width:136px; height:136px; object-fit:contain;" />
+        <div class="wali-transform-stage is-playing" id="waliTransformStage" title="탭하여 변신 모션 다시 보기">
+          ${stageMarkup}
         </div>
         <div class="cta-row-2">
           <button type="button" class="cta-btn cta-btn--cream" id="unlockGoCal">캘린더 보기</button>
@@ -1364,6 +1440,14 @@
         </div>
       </div>
     `, container => {
+      const stage = container.querySelector('#waliTransformStage');
+      if (stage) {
+        stage.addEventListener('click', () => {
+          stage.classList.remove('is-playing');
+          void stage.offsetWidth;
+          stage.classList.add('is-playing');
+        });
+      }
       container.querySelector('#unlockGoCal').addEventListener('click', () => {
         closeSheet();
         navigate('calendar', { date: ui.selectedDate, replace: true });
